@@ -1,4 +1,5 @@
 {
+  "id": "./life-game.html",
   "name": "Level up your life",
   "short_name": "生命遊戲",
   "description": "全目標領航：四象限雷達、每日打卡、實驗紀錄與洞察。資料只留在你的瀏覽器。",
@@ -9,6 +10,11 @@
   "orientation": "portrait-primary",
   "background_color": "#f4f6f8",
   "theme_color": "#0f766e",
+  "categories": ["lifestyle", "productivity", "health"],
+  "screenshots": [
+    { "src": "./images/screenshots/today-mobile.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "今日頁：人生進度、今日聚焦與專注計時器" },
+    { "src": "./images/screenshots/review-mobile.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "複盤頁：雷達圖與 12 子維度熱力圖" }
+  ],
   "icons": [
     { "src": "./images/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./images/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

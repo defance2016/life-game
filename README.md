@@ -5,10 +5,14 @@
 [![Zero Build](https://img.shields.io/badge/build-無_·_純前端_·_零依賴-2dd4bf?style=flat-square)](#-專案結構)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)](LICENSE)
 
+> **線上直接用 → [defance2016.github.io/life-game](https://defance2016.github.io/life-game/)**（手機可「加到主畫面」，安裝後離線可用）
+>
+> 有問題或想交流 → [Discussions](https://github.com/defance2016/life-game/discussions) · [Issues](https://github.com/defance2016/life-game/issues)
+
 > 以四象限雷達把「自我提升」變成一場可量化、可迭代的遊戲。
 > 四象限概念靈感來自 **Dan Koe 的 HUMAN 3.0**（此專案為獨立實作，非其官方產品）。
 >
-> **目前版本：v2.26**（穩定版 v1 已標記 git tag `v1.0-stable`）
+> **目前版本：v2.85**（穩定版 v1 已標記 git tag `v1.0-stable`）
 
 這是一個**純前端、無 build、零依賴**的網頁應用：資料全部存在你的瀏覽器（LocalStorage），
 不需註冊、不上傳、可離線使用，也能「加到主畫面」當成手機 App。
@@ -16,6 +20,10 @@
 ---
 
 ## 📸 截圖
+
+<p align="center">
+  <a href="https://defance2016.github.io/life-game/life-game.html"><img src="images/screenshots/og-image.png" width="720" alt="人生升級手冊：四象限雷達、每日打卡、成就與等級"></a>
+</p>
 
 <p align="center">
   <img src="images/screenshots/demo.gif" width="300" alt="操作示範：今日頁、計時器、複盤、記錄">
@@ -98,7 +106,10 @@
 | **有效實驗轉習慣** | 把有效實驗一鍵變成每日習慣，出現在打卡清單，可停用／刪除。轉換時若問題未分類，會引導選擇所屬子維度；打卡清單中點習慣右側標籤可隨時改歸屬，勾選習慣即自動算入對應子維度行動。 |
 | **策略庫** | 內建 12 個精選好習慣（每個都預設對應到一個子維度），點「+ 加入」即成你的習慣，不必從零苦想；已加入的會顯示「已加入」。 |
 | **每日提醒** | 開關 + 時間設定（支援瀏覽器通知）。 |
-| **分享成圖片** | 一鍵把「願景 + 雷達 + 四象限分數 + 最需突破」生成 PNG 卡片，可下載或原生分享。 |
+| **自動評分** | 依近 30 天的打卡行動與習慣完成天數，推估 12 個子維度的建議分數，可一鍵套用到評分滑桿。 |
+| **打卡升級挑戰賽** | V3.2：常駐賽季（每週主題）＋自選挑戰（限時完成）。判定複用既有打卡／評分／XP 資料，完成拿 XP。可自訂挑戰（名稱、圖示、目標、天數）、多人同場（邀請碼），有**節慶主題**（聖誕／新年／中秋／萬聖…）與**青銅／白銀／黃金難度**。 |
+| **賽事編輯器** | 在設定頁的挑戰賽可「匯入賽事」：把別人分享的賽事碼（EV1）匯入成自訂賽事；已有自己的賽事編輯器（本機保留、不進版控），可做出節慶風格賽事。 |
+| **分享成圖片** | 一鍵把「願景 + 雷達 + 四象限分數 + 最需突破」生成 PNG 卡片，可下載或原生分享。分享圖角落可嵌 **QR 碼**（自繪、離線可用），掃碼就能打開網站；設定頁可開關 QR 碼（社群平台限制圖片內二維碼時可關）。 |
 | **資料備份** | 匯出 / 匯入 JSON（含所有資料）。匯入前有結構驗證與二次確認，並自動先下載一份目前資料。 |
 | **自動備份** | 每次保存評分／打卡後，自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可從「查看快照」隨時還原或下載。避免清除瀏覽器資料時一次歸零。 |
 | **新手引導** | 首次使用顯示三步引導（願景→評分→打卡），完成自動收起。 |
@@ -159,9 +170,10 @@ python3 -m http.server 8000
 ├── images/          # 所有圖片集中於此（圖示與截圖）
 │   ├── icons/       # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
 │   │   ├── icon-192.png  icon-512.png  icon-maskable-512.png  apple-touch-icon.png
-│   └── screenshots/ # README 截圖（由 Playwright 產生）
+│   └── screenshots/ # README 截圖與社群預覽圖（Playwright / scripts/gen-og.py 產生）
 ├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
 │   ├── 00-globals.js  # 全域錯誤兜底
+│   ├── 00c-icons.js   # 自繪 SVG 圖示集（images/icons/ui/*.svg 的內聯版）
 │   ├── 01-strings.js  # i18n 容器：t / setLang / applyI18n
 │   ├── 01-strings-zh.js # zh-Hant 字典
 │   ├── 01-strings-en.js # en 字典
@@ -171,6 +183,7 @@ python3 -m http.server 8000
 │   ├── 05-charts.js   # 今日頁狀態、雷達圖
 │   ├── 06-today.js    # 象限提示、熱力圖、子維度評分、存檔
 │   ├── 06b-widgets.js # V3.1 年曆、生命平衡環、一鍵打卡、專注計時器
+│   ├── 06c-autoscore.js # 自動評分引擎（依近 30 天行動推估子維度分）
 │   ├── 07-checkin.js  # 打卡、標籤、習慣、連續天數
 │   ├── 08a-trends.js  # 趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
 │   ├── 08b-monthly.js # 策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
@@ -178,14 +191,16 @@ python3 -m http.server 8000
 │   ├── 08d-weekly.js  # V3-B 本週洞察（週報＋分享）
 │   ├── 08e-moment.js  # V3-C 成就時刻
 │   ├── 09a-diary.js   # 日記列表、里程碑等級、徽章牆
+│   ├── 09b-qr.js      # 自繪 QR 碼（分享圖用，零依賴）
 │   ├── 09b-share.js   # 分享圖配色與 canvas 繪製
 │   ├── 09c-backup.js  # 匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
 │   ├── 09d-issues.js  # 問題追蹤、實驗時間軸、每日提醒、願景
 │   ├── 09e-profile.js # 個人資料、Header 人生進度、生日三段下拉
 │   ├── 09f-detail.js  # 子維度詳情、問題詳情／實驗紀錄
-│   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
-├── docs/
-│   └── guides/        # 按需閱讀：charts / layout / pwa-icons / release
+│   ├── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
+│   ├── 11-challenge.js # 打卡升級挑戰賽（自選／自訂／多人／節慶主題）
+│   ├── 12-event-editor.js # 賽事編輯器（設定頁匯入賽事用）
+│   └── 13-preview.js  # 賽事分享圖預覽（須排在 12 之前）
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
 ├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
@@ -195,6 +210,7 @@ python3 -m http.server 8000
 │   └── guides/      # 按需閱讀：charts / pwa-icons / layout / release
 ├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
 │   ├── gen-index.mjs # 重新產生 docs/INDEX.md（--check 驗證同步）
+│   ├── gen-og.py    # 重產社群預覽圖 images/screenshots/og-image.png
 │   ├── timing.py    # 載入時間對照（改檔案切分時手動跑）
 │   └── verify.sh    # 全部驗證的總入口：sh scripts/verify.sh
 ├── LICENSE          # MIT 授權
