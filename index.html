@@ -38,6 +38,11 @@
   li { margin: .18rem 0; }
   details { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: .5rem 0; border: 1px solid rgba(127,127,127,.18); }
   summary { font-weight: 600; cursor: pointer; }
+  table.cmp { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .92rem; color: var(--muted); }
+  table.cmp th, table.cmp td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(127,127,127,.16); }
+  table.cmp th { font-weight: 600; color: var(--fg); }
+  table.cmp td:first-child { font-weight: 600; color: var(--fg); white-space: nowrap; }
+  table.cmp td:nth-child(2) { color: var(--accent); }
   .shot { width: 100%; max-width: 360px; border-radius: 16px; margin-top: 1rem; }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #0f172a; --fg: #e2e8f0; --muted: #94a3b8; --accent: #14b8a6; --card: #1e293b; }
@@ -124,6 +129,16 @@
 
   <h2>為什麼值得用</h2>
   <p>純前端、零依賴、無 build：直接用瀏覽器開啟就能跑。免註冊、免登入、免網路，資料只留在你自己的瀏覽器裡。開源 MIT 授權，隨時可自行檢視與部署。</p>
+  <table class="cmp">
+    <thead><tr><th></th><th>人生升級手冊</th><th>一般習慣／目標 App</th></tr></thead>
+    <tbody>
+      <tr><td>資料放哪</td>只在你自己的瀏覽器</td>上雲、要註冊</td></tr>
+      <tr><td>離線</td>加到主畫面後完全離線可用</td>多數要連網</td></tr>
+      <tr><td>安裝</td>免安裝，一個網址即用</td>要下載 App</td></tr>
+      <tr><td>付費</td>完全免費、開源 MIT</td>訂閱制、鎖付費牆</td></tr>
+      <tr><td>能曬嗎</td>一鍵生成分享圖卡（含 QR）</td>通常只是一個連結</td></tr>
+    </tbody>
+  </table>
 
   <h2>常見問題</h2>
   <details><summary>人生升級手冊是免費的嗎？</summary><p>是的，完全免費且開源（MIT 授權），免註冊、免登入。</p></details>

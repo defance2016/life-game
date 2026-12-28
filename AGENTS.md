@@ -16,6 +16,7 @@
 life-game.html      頁面骨架 + 25 個 <script defer>（樣式抽到 styles.css）
 styles.css          全部樣式（從 html 的 <style> 抽出；改它一樣要升 CACHE）
 index.html          GitHub Pages 首頁：落地頁（產品說明＋FAQ＋結構化數據）＋延遲轉址到 life-game.html
+README.en.md        英文 README（英文圈入口；繁中主 README 連結過去）
 robots.txt          爬蟲規則：歡迎所有搜索與 AI 爬蟲收錄
 sitemap.xml         站點地圖，列出 index.html 與 life-game.html
 llms.txt            給 AI 爬蟲的站點說明書（Markdown，llms.txt 標準）
@@ -59,7 +60,7 @@ docs/INDEX.md       函式／全域變數 → 檔案 索引（自動產生）
 docs/EMOJI.md       各 emoji 對應表與使用規範（手動維護）
 docs/SVG-ICONS-PLAN.md  把定義型 emoji 換成自繪 SVG 的圖示清單對照
 docs/THIRD-PARTY-NOTICES.md  第三方套件授權聲明
-docs/guides/        按需閱讀：charts / pwa-icons / layout / release
+docs/guides/        按需閱讀：charts / pwa-icons / layout / release / discoverability
 docs/IDEAS.md       功能候選清單＋傳播力方案（草稿，不進版控）
 docs/MONETIZATION.md  免費／收費切分草案（決策用，未實作）
 ```
@@ -132,4 +133,5 @@ python3 scripts/timing.py --base v2.8  # 指定基準
 - 改 emoji（象限／徽章／挑戰／心情／文案）→ `docs/EMOJI.md`
 - 把 emoji 換成 SVG 圖示 → `docs/SVG-ICONS-PLAN.md`
 - 改完要發布／推送 → `docs/guides/release.md`
+- 做可發現性設定（GitHub Topics、GSC／Bing 提交 sitemap）→ `docs/guides/discoverability.md`
 - 想做新功能／傳播 → `docs/IDEAS.md`（候選清單＋ Growth 方案）

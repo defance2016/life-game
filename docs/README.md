@@ -21,6 +21,7 @@
 | `guides/pwa-icons.md` | 動 PWA 圖示（產圖，勿手改） |
 | `guides/layout.md` | 動分享圖版面 |
 | `guides/release.md` | 發布／推送流程 |
+| `guides/discoverability.md` | 可發現性設定（GitHub Topics、GSC／Bing 提交 sitemap） |
 | `THIRD-PARTY-NOTICES.md` | 第三方套件授權聲明 |
 
 ## 草稿／想法（不是規格書，也不進版控）
