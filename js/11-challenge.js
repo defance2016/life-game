@@ -902,6 +902,7 @@ function renderChallenge(){
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
         <div class="chal-prog">${t('challenge.progress', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
         ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}${partyN > 1 ? ' · ' + t('challenge.partySize', { n:partyN }) : ''}</div>` : (partyN > 1 ? `<div class="chal-invited">👥 ${t('challenge.partySize', { n:partyN })}</div>` : '')}
+        ${(!a.invitedBy && partyN > 1) ? `<div class="chal-joined">🎉 ${t('challenge.joinedN', { n: partyN - 1 })}</div>` : ''}
         <div class="chal-actions">
           <button class="btn btn-primary" onclick="shareChallengeProgress()">${t('challenge.shareProgress')}</button>
           ${challengeCanInvite(def) ? `<button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>` : ''}
@@ -1221,7 +1222,7 @@ function challengeShareImage(opts){
   }
   // 預覽模式（opts.def）：只回傳 dataUrl，不開 shareMask 彈層；由編輯器自行畫在預覽區
   if(opts.def) return c.toDataURL('image/png');
-  showSharePreview(c.toDataURL('image/png'));
+  showSharePreview(c.toDataURL('image/png'), t('challenge.inviteShareText'));
 }
 // 賽程進度分享圖：比賽名、進度條、期間、每日打卡軌跡（像 GitHub 的方塊）、QR（帶邀請連結）
 // 分享去哪都要是「同一場」：QR 用 challengeInviteUrl()，朋友掃了直接同場。
@@ -1430,7 +1431,7 @@ function shareChallengeProgress(){
     g.fillStyle = muted;
     drawChallengeQr(g, inviteUrl, qrX, qrY, qrSize, fg, cardBg, muted, innerRight, qrY - 10, family);
   }
-  showSharePreview(c.toDataURL('image/png'));
+  showSharePreview(c.toDataURL('image/png'), t('challenge.shareProgressText', { name: challengeDisplayName(def), cur: Math.round(pr.cur), goal: Math.round(pr.goal) }));
 }
 // 每次資料變動後結算：完成 → 獎勵 XP + 徽章 + 慶祝
 function challengeOnDataChange(){
@@ -1540,7 +1541,7 @@ function shareChallengeDoneImage(){
     g.fillStyle = muted;
     drawChallengeQr(g, SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg, muted, innerRight, qrY - 10, family);
   }
-  showSharePreview(c.toDataURL('image/png'));
+  showSharePreview(c.toDataURL('image/png'), t('challenge.shareDoneText', { name: title }));
 }
 // 最後一天提醒：每次打卡資料變動（含開頁）檢查一次，一天最多提醒一次；
 // 沒開通知權限時不動 Notification，只看今日頁的紅色標籤

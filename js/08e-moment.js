@@ -110,6 +110,7 @@ function flushMomentToast(){
       <div class="moment-name">${escapeHtml(sub.name)}</div>
       <div class="moment-desc" style="color:${q.color}">${t('moment.threshold', { sub: escapeHtml(sub.name), v: hit.v })}</div>
       <button class="btn btn-primary" onclick="nextMomentToast()">${t('moment.continue')}</button>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="shareMomentImage('${hit.subKey}',${hit.v})">${t('moment.share')}</button>
       <div class="moment-left">${momentQueue.length > 1 ? '+' + (momentQueue.length - 1) : ''}</div>
     </div>
   </div>`;
@@ -118,4 +119,37 @@ function flushMomentToast(){
 function nextMomentToast(){
   momentQueue.shift();
   flushMomentToast();
+}
+
+// G7 可曬時刻：把本次突破畫成一張分享卡（沿用 09b 的 canvas 工具）
+function shareMomentImage(subKey, v){
+  const idx = SUB_INDEX[subKey];
+  if(!idx){ return; }
+  const q = idx.quad, sub = idx.sub;
+  const W = 1080, H = 1080;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent } = sharePalette(dark);
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const pad = 64;
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.textAlign = 'center';
+  g.fillStyle = muted;
+  g.font = '600 30px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('moment.kicker'), W/2, pad + 120);
+  g.fillStyle = q.color;
+  g.font = 'bold 200px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText('★', W/2, pad + 380);
+  g.fillStyle = fg;
+  g.font = 'bold 76px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(sub.name, W/2, pad + 520);
+  g.fillStyle = q.color;
+  g.font = 'bold 48px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('moment.threshold', { sub: sub.name, v: v }), W/2, pad + 600);
+  g.fillStyle = accent;
+  g.font = 'bold 36px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('app.shortName'), W/2, H - pad - 90);
+  drawShareQr(g, W - pad - 30, H - pad - 30, 140, fg, cardBg, muted);
+  showSharePreview(c.toDataURL('image/png'), t('moment.shareText', { sub: sub.name }));
 }

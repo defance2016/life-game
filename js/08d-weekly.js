@@ -206,5 +206,14 @@ function shareWeeklyImage(){
   g.fillText(t('app.shortName'), W - pad - 56, footerY);
   // 左下角 QR：掃碼開啟網站（避開右側出品字）
   drawShareQr(g, pad + 56 + 156, H - pad - 34, 156, fg, cardBg, muted);
-  showSharePreview(c.toDataURL('image/png'));
+  showSharePreview(c.toDataURL('image/png'), weeklyShareText());
+}
+
+// G3：把本週週報濃縮成一句可發的話（帶平衡指數與最弱象限）
+function weeklyShareText(){
+  const st = weeklyStats();
+  if(!st.hasData) return t('share.text');
+  const lines = weeklyInsightLines(st);
+  const first = lines.length ? lines[0].text : '';
+  return first ? first + ' — ' + t('share.taglineShort') : t('share.text');
 }

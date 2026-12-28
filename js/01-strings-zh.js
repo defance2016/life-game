@@ -199,6 +199,11 @@ const ZH = {
         'share.qrSwitch': '分享圖顯示 QR 碼',
         'share.qrNote': '關閉後分享圖片不畫二維碼，適合社群平台會限制圖片內二維碼的情況。',
         'share.lowest': '最需突破：{icon} {name}（{score} 分）',
+        'share.tagline': '我的四象限平衡指數 {bi}，最該補的是「{q}」。一起來升級人生 →',
+        'share.copyText': '📋 複製分享文案',
+        'share.copied': '✅ 已複製分享文案',
+        'share.copyFail': '複製失敗，請手動選取文字',
+        'share.taglineShort': '一起來升級人生 →',
         'legacy.detected': '偵測到 v1 版本的舊資料（約 {n} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。',
         'legacy.decline': '不用了',
 
@@ -347,6 +352,10 @@ const ZH = {
         'monthly.deltaFlat': '持平',
         'monthly.na': '—',
         'btn.monthlyPng': '📤 生成月度回顧圖',
+        'sec.yearly': '年度回顧',
+        'yearly.range': '近一年（{from} ~ {to}）',
+        'yearly.shareText': '這一年我打卡了 {n} 天！一起來升級人生 →',
+        'btn.yearlyPng': '📤 生成年度回顧圖',
         'roi.title': '習慣 ROI（哪些習慣真的讓分數動了）',
         'roi.hint': '比較每個習慣被勾選的次數與它對應子維度的分數變化。資料不足時暫不計算。',
         'roi.empty': '還沒有習慣或評分資料。先從有效實驗轉出習慣，並累積評分。',
@@ -430,6 +439,8 @@ const ZH = {
         'moment.strongest': '{q} 本週最強 {v} 分',
         'moment.weakest': '{q} 本週最弱 {v} 分，下週多關注一點。',
         'moment.continue': '繼續',
+        'moment.share': '📸 分享此刻',
+        'moment.shareText': '我剛剛把「{sub}」推到新高度了！一起來升級人生 →',
         'moment.great': '很不錯！',
         'weekly.pickTitle': '本週最值得關注',
         // ===== V3.1：今日頁小工具 =====
@@ -507,6 +518,8 @@ const ZH = {
         'challenge.nameSaved': '✅ 已更新比賽名稱',
         // 賽程進度分享圖
         'challenge.shareProgress': '📈 分享進度圖',
+        'challenge.shareProgressText': '我在「{name}」推進到 {cur}/{goal} 了，一起來挑戰 →',
+        'challenge.shareDoneText': '我完成了「{name}」挑戰，你呢？一起來升級人生 →',
         'challenge.progressKicker': '🏆 賽程進度',
         'challenge.trailTitle': '每日打卡軌跡',
         'challenge.trailNote': '有打卡的天會亮起，今天加了外框。',
@@ -529,6 +542,7 @@ const ZH = {
         'challenge.you': '你',
         'challenge.seasonStreak': '連續 {n} 週達成賽季挑戰',
         'challenge.partySize': '同場 {n} 人',
+        'challenge.joinedN': '已有 {n} 人加入你的挑戰',
         'challenge.partyUpdated': '👥 同場名單已更新，同場 {n} 人',
         // ⑥ 更多挑戰類型
         'challenge.days10.name': '勤打卡 10 天', 'challenge.days10.desc': '30 天內累積打卡 10 天（不用連續）',
