@@ -28,26 +28,37 @@ js/03-model.js      db 物件、日期工具、QUADRANTS / SUB_INDEX / 子維度
 js/04-badges.js     等級、ACTION_MAP、徽章定義、XP / 統計
 js/05-charts.js     今日頁狀態（currentScores 等）、雷達圖
 js/06-today.js      象限提示、熱力圖、子維度評分與存檔
+js/06b-widgets.js   V3.1 年曆、生命平衡環、一鍵打卡、專注計時器
+js/06c-autoscore.js 自動評分引擎（近 30 天行動推估子維度分）
 js/07-checkin.js    打卡、心情、標籤、習慣、連續天數
 js/08a-trends.js    趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
-js/08b-monthly.js   策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
+js/08b-monthly.js   策略庫、習慣 ROI、月度回顧、年度回顧、關聯洞察、評分快照
 js/08c-ritual.js    V3-A 今日聚焦儀式（選子維度→寫原因→小行動；存 profile.focus）
 js/08d-weekly.js    V3-B 本週洞察（規則模板週報＋文字／圖片分享）
 js/08e-moment.js    V3-C 成就時刻（子維度跨門檻彈層、本週最強／最弱象限高亮；存 profile.moments）
 js/09a-diary.js     日記列表、里程碑等級、徽章牆
+js/09b-qr.js        自繪 QR 碼（分享圖用，零依賴）
 js/09b-share.js     分享圖配色 + canvas 手繪分享卡
 js/09c-backup.js    匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
 js/09d-issues.js    問題追蹤、實驗時間軸、每日提醒、願景
 js/09e-profile.js   個人資料、Header 人生進度、生日三段下拉
 js/09f-detail.js    子維度詳情、問題詳情／實驗紀錄
 js/10-app.js        分頁、引導、PWA、a11y、初始化與 boot
+js/11-challenge.js  V3.2 打卡升級挑戰賽（自選／自訂／多人／邀請碼／節慶主題）
+js/12-event-editor.js  賽事編輯器（設定頁匯入賽事用）
+js/13-preview.js    賽事分享圖預覽（須排在 12 之前）
 life-sw.js          Service Worker（CORE 預快取頁面 + styles.css + 全部 js/*.js + manifest/圖示）
 vendor/             Chart.js 本地副本（載入失敗才退回 CDN）
-scripts/            開發用檢查腳本（見下）
+scripts/            開發檢查與產圖腳本（verify.sh 總入口；gen-index.mjs 重產 INDEX；
+                    gen-og.py / gen-icons.py / rec-demo.py 產物；見下）
+docs/README.md      docs/ 導航（哪份文件什麼時候讀）
 docs/INDEX.md       函式／全域變數 → 檔案 索引（自動產生）
 docs/EMOJI.md       各 emoji 對應表與使用規範（手動維護）
 docs/SVG-ICONS-PLAN.md  把定義型 emoji 換成自繪 SVG 的圖示清單對照
+docs/THIRD-PARTY-NOTICES.md  第三方套件授權聲明
 docs/guides/        按需閱讀：charts / pwa-icons / layout / release
+docs/IDEAS.md       功能候選清單＋傳播力方案（草稿，不進版控）
+docs/MONETIZATION.md  免費／收費切分草案（決策用，未實作）
 ```
 
 ## 最重要的三條規則
@@ -110,7 +121,7 @@ python3 scripts/timing.py --base v2.8  # 指定基準
 
 ## 按需閱讀
 
-做以下工作時才需要開對應文件：
+做以下工作時才需要開對應文件（全部文件導航看 `docs/README.md`）：
 
 - 動圖表 → `docs/guides/charts.md`
 - 動 PWA 圖示 → `docs/guides/pwa-icons.md`
@@ -118,3 +129,4 @@ python3 scripts/timing.py --base v2.8  # 指定基準
 - 改 emoji（象限／徽章／挑戰／心情／文案）→ `docs/EMOJI.md`
 - 把 emoji 換成 SVG 圖示 → `docs/SVG-ICONS-PLAN.md`
 - 改完要發布／推送 → `docs/guides/release.md`
+- 想做新功能／傳播 → `docs/IDEAS.md`（候選清單＋ Growth 方案）

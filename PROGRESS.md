@@ -1,16 +1,8 @@
 # PROGRESS.md — 跨会话进度记录
 
-> 用途：每次做一项事情，在「开始」和「结束」时各追加一条记录。
-> 新会话开始时先读本文件，就能知道之前做过什么、做到哪一步、有没有未完成的事。
-> 追加格式：`YYYY-MM-DD HH:MM | [开始|结束] | 标题 | 说明`
-
-## 记录规则
-
-- 每项任务的**开始**和**结束**都写一条。
-- 「开始」写：目标、涉及文件、计划怎么做。
-- 「结束」写：实际改了什么、验证结果、遗留问题 / 下一步。
-- 新记录追加在下方列表末尾（时间顺序）。
-- 重启新会话先读本文件，再继续未完成项。
+> 新会话先读本文件；每项任务的**开始**与**结束**各追加一条（时间顺序）：
+> `- YYYY-MM-DD HH:MM | 开始|结束 | 标题 | 说明`
+> 开始写目标/涉及文件/计划；结束写实际改了什么、验证结果、遗留/下一步。
 
 ## 进度记录
 
@@ -18,3 +10,11 @@
 - 2026-12-28 01:45 | 结束 | 建立跨会话进度记录机制 | 已创建 `PROGRESS.md`，包含记录规则与格式说明。待办：后续每项任务按此格式追加。
 - 2026-12-28 01:50 | 开始 | AGENTS.md 加入新会话指示 | 在 `AGENTS.md` 开头提示块加一句「新会话先读 `PROGRESS.md`」。
 - 2026-12-28 01:50 | 结束 | AGENTS.md 加入新会话指示 | 已在 `AGENTS.md` 第 4 行加入指引，指向 `PROGRESS.md`。无遗留。
+- 2026-12-28 01:55 | 开始 | 整理未提交改动 | 分类整理工作区未提交文件，用户拍板：1/2 提交，3/4 留本地。
+- 2026-12-28 01:55 | 结束 | 整理未提交改动 | 提交 2 条：`20aa9a5`（AGENTS.md+PROGRESS.md）、`64f4dc3`（demo.gif+rec-demo.py）。留本地未提交：`docs/IDEAS.md`、`docs/MONETIZATION.md`、`event-editor.html`。注：整理记录写入后 PROGRESS.md 又有未提交改动待并。
+- 2026-12-28 02:05 | 开始 | 可发现性收尾：README 版本号补齐 | README 第15行还停在 v2.85，当前实际 v2.87；改为 v2.87。
+- 2026-12-28 02:05 | 结束 | 可发现性收尾：README 版本号补齐 | README 第15行已改为 v2.87，与 life-game.html #appVersion / life-sw.js CACHE 一致。未提交。
+- 2026-12-28 02:20 | 开始 | 传播力方案入库 + 开分支做 G1 G2 G3 G4 G7 G8 G9 | 将传播力方案写进 docs/IDEAS.md；建分支 feat/growth；实现 G1 挑战赛入口/邀请、G2 原生分享+文案、G3 周报可发战绩、G4 为什么值得用、G7 里程碑可晒、G8 年度回顾、G9 签名挑战进度可见。
+- 2026-12-28 02:40 | 结束 | 传播力方案入库 + 做 G1 G2 G3 G4 G7 G8 G9 | 已完成：G1 挑战赛分享文案/召回文案；G2 showSharePreview 支持自定义文案 + copyShareText + shareTagline；G3 周报分享带 weeklyShareText；G4 README「为什么值得用」对比表；G7 成就时刻弹层加分享按钮 + shareMomentImage；G8 年度回顾 yearlyStats + shareYearly + 按钮；G9 发起人视角「已有 N 人加入」。新增 i18n 文案 zh/en 对称；.chal-joined 样式；CACHE 2.88 / appVersion 2.88 / README 2.88。verify.sh 全通过；已重跑 gen-index.mjs。未提交。
+- 2026-12-28 22:35 | 开始 | 整理目录 / 优化上下文 | 新增 docs/README.md 导航；补全 AGENTS.md 文件结构（06b/06c/09b-qr/11/12/13 与 docs/scripts 列表）及按需阅读；补全 docs/INDEX.md 手写表；清掉 .test/；精简 PROGRESS 头部。
+- 2026-12-28 22:40 | 结束 | 整理目录 / 优化上下文 | 新增 `docs/README.md`；`AGENTS.md` 文件结构表补齐新 js/docs/scripts 并补上 docs/README 导航；`docs/INDEX.md` 两张手写表补齐新文件；删除 `.test/` 临时目录；`PROGRESS.md` 头部精简。verify.sh 全通过。未提交。
