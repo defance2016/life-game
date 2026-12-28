@@ -458,7 +458,7 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   drawShareQr(g, W - 50, H - 36, QR_SIZE, fg, cardBg, muted);
 
   const dataUrl = c.toDataURL('image/png');
-  showSharePreview(dataUrl);
+  showSharePreview(dataUrl, shareTagline());
 }
 
 // ============ 問題分享圖 ============
@@ -552,7 +552,7 @@ function shareIssueImage(issueId){
   g.fillText(t('app.tagline'), innerX, footBase);
   drawShareQr(g, W - pad - 44, footBase + 12, 156, fg, cardBg, muted);
 
-  showSharePreview(c.toDataURL('image/png'));
+  showSharePreview(c.toDataURL('image/png'), t('share.text'));
 }
 
 function hexToRgba(hex, a){
@@ -619,8 +619,23 @@ function wrapText(g, text, x, y, maxW, lineH, maxLines, measureOnly){
   return lines.length;
 }
 
+// G2：生成一句「可曬」的分享文案（帶真實分數，不用空話）。
+// 取四象限當前分數算平衡指數，再挑最弱的象限。
+function shareTagline(){
+  if(typeof currentScores === 'undefined') return t('share.text');
+  const vals = { mind: currentScores.mind, body: currentScores.body, spirit: currentScores.spirit, voc: currentScores.voc };
+  const bi = (typeof balanceIndex === 'function') ? balanceIndex(vals) : 0;
+  let lowKey = DIM_ORDER[0];
+  DIM_ORDER.forEach(k => { if ((Number(vals[k])||0) < (Number(vals[lowKey])||0)) lowKey = k; });
+  const q = QUAD_INDEX[lowKey];
+  return t('share.tagline', { bi: bi, q: q ? q.name : '' });
+}
 // 分享預覽彈層
-function showSharePreview(dataUrl){
+// 傳入 shareText：原生分享與「複製文案」用的那句話；未傳則退回 share.text
+// （呼叫端可依內容組裝，例如「我的四象限平衡指數 72，最弱是志業」）
+let shareLastText = '';
+function showSharePreview(dataUrl, shareText){
+  shareLastText = (typeof shareText === 'string' && shareText.trim()) ? shareText.trim() : t('share.text');
   let mask = document.getElementById('shareMask');
   if(!mask){
     mask = document.createElement('div');
@@ -633,6 +648,7 @@ function showSharePreview(dataUrl){
   <img id="shareImg" alt="${t('share.imgAlt')}" style="width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2)">
   <button class="btn btn-primary" style="margin-top:14px" onclick="downloadShare()">${t('btn.download')}</button>
   <button class="btn btn-secondary" id="shareNativeBtn" style="display:none" onclick="shareNative()">${t('btn.shareTo')}</button>
+  <button class="btn btn-secondary" id="shareCopyBtn" style="display:none" onclick="copyShareText()">${t('share.copyText')}</button>
   <div style="font-size:12px;color:#94a3b8;margin-top:8px">${t('share.hint')}</div>
 </div>
     </div>`;
@@ -642,7 +658,23 @@ function showSharePreview(dataUrl){
   // 原生分享（Web Share API 支援檔案時顯示按鈕）
   const btn = mask.querySelector('#shareNativeBtn');
   btn.style.display = (navigator.canShare) ? '' : 'none';
+  // 複製文案：沒有原生分享或在桌面時也能「一鍵帶文案」
+  const copyBtn = mask.querySelector('#shareCopyBtn');
+  if(copyBtn) copyBtn.style.display = 'none';
+  if(copyBtn) copyBtn.style.display = '';
   mask.classList.add('open');
+}
+// G2：複製「一句話文案 + 網站連結」，貼到社群即成一則分享
+function copyShareText(){
+  const url = (typeof SHARE_SITE_URL === 'string' && SHARE_SITE_URL) ? SHARE_SITE_URL : '';
+  const txt = url ? `${shareLastText}\n${url}` : shareLastText;
+  const done = () => log(t('share.copied'));
+  const fail = () => log(t('share.copyFail'));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, () => { try { fallbackCopy(txt); done(); } catch(e){ fail(); } });
+  } else {
+    try { fallbackCopy(txt); done(); } catch(e){ fail(); }
+  }
 }
 function downloadShare(){
   const img = document.getElementById('shareImg');
@@ -658,7 +690,7 @@ async function shareNative(){
     const blob = await (await fetch(img.src)).blob();
     const file = new File([blob], t('share.filename', { date: today() }), { type:'image/png' });
     if(navigator.canShare && navigator.canShare({ files:[file] })){
-await navigator.share({ files:[file], title:t('share.title'), text:t('share.text') });
+await navigator.share({ files:[file], title:t('share.title'), text:shareLastText });
     } else { downloadShare(); }
   }catch(e){ log(t('log.shareCanceled')); }
 }

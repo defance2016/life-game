@@ -308,6 +308,117 @@ function shareMonthly(){
   });
 }
 
+// ============ G8：年度回顧（近 365 天彙整 + 生成分享圖）============
+function yearlyStats(){
+  const end = new Date();
+  const start = new Date(); start.setDate(start.getDate() - 364);
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const since = fmt(start), until = fmt(end);
+  const inRange = ds => ds >= since && ds <= until;
+  const cks = db.getCheckins().filter(c => inRange(c.date) && isMeaningfulCheckin(c));
+  const ass = db.getDailyAssessments();
+  const inYear = ass.filter(a => inRange(a.date));
+  const checkinDays = new Set(cks.map(c => c.date)).size;
+  const xp = cks.reduce((a, c) => a + quadsOfCheckin(c).length + synergiesOf(c).reduce((x, sy) => x + sy.xp, 0), 0);
+  const first = inYear[0] || ass[0] || null;
+  const last = inYear.length ? inYear[inYear.length - 1] : (ass[ass.length - 1] || null);
+  let bestSub = null, worstSub = null;
+  if (first && last){
+    QUADRANTS.forEach(q => q.subs.forEach(sub => {
+      const a = first.subs[sub.key], b = last.subs[sub.key];
+      if (typeof a !== 'number' || typeof b !== 'number') return;
+      const dl = b - a;
+      const rec = { q, sub, d: dl };
+      if (!bestSub || dl > bestSub.d) bestSub = rec;
+      if (!worstSub || dl < worstSub.d) worstSub = rec;
+    }));
+    if (bestSub && bestSub.d <= 0) bestSub = null;
+    if (worstSub && worstSub.d >= 0) worstSub = null;
+  }
+  const curVals = last ? last.scores : currentScores;
+  const bi = balanceIndex(curVals);
+  const { streak } = streakInfo();
+  return { checkinDays, xp, first, last, bestSub, worstSub, bi, streak, since, until, hasData: cks.length || inYear.length };
+}
+
+function shareYearly(){
+  const y = yearlyStats();
+  if(!y.hasData){ log(t('monthly.empty')); return; }
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const pad = 64;
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.fillStyle = fg; g.textAlign = 'left';
+  g.font = 'bold 56px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('sec.yearly'), pad + 56, pad + 110);
+  g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillStyle = muted;
+  g.fillText(t('yearly.range', { from: y.since, to: y.until }), pad + 56, pad + 158);
+  const bi = y.bi;
+  const biColor = bi >= 75 ? '#047857' : bi >= 50 ? '#b45309' : '#b91c1c';
+  const cx = W - pad - 180, cy = pad + 120, r = 90;
+  g.strokeStyle = dark ? '#334155' : '#e5e7eb'; g.lineWidth = 18;
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.stroke();
+  g.strokeStyle = biColor; g.lineWidth = 18; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + Math.PI*2*bi/100); g.stroke();
+  g.fillStyle = biColor; g.textAlign = 'center';
+  g.font = 'bold 54px system-ui, sans-serif';
+  g.fillText(String(bi), cx, cy + 12);
+  g.font = '22px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('balance.label'), cx, cy + 48);
+  g.textAlign = 'left';
+  const rowsData = [
+    [t('monthly.checkinDays'), t('monthly.days', { n: y.checkinDays })],
+    [t('monthly.xp'), t('monthly.xpVal', { n: y.xp })],
+    [t('monthly.streakNow'), t('monthly.days', { n: y.streak })],
+  ];
+  let yy = pad + 240;
+  rowsData.forEach(([k, v]) => {
+    g.fillStyle = muted; g.font = '30px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.fillText(k, pad + 56, yy);
+    g.fillStyle = fg; g.font = 'bold 30px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.textAlign = 'right'; g.fillText(v, W - pad - 56, yy); g.textAlign = 'left';
+    yy += 56;
+    g.strokeStyle = divider; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(pad + 56, yy - 28); g.lineTo(W - pad - 56, yy - 28); g.stroke();
+  });
+  const subTxt = (rec) => {
+    if (!rec) return t('monthly.na');
+    const d = rec.d > 0 ? t('monthly.deltaUp', { d: rec.d }) : t('monthly.deltaDown', { d: Math.abs(rec.d) });
+    return rec.sub.short + ' ' + d;
+  };
+  yy += 16;
+  g.fillStyle = muted; g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('monthly.bestSub'), pad + 56, yy);
+  g.fillStyle = y.bestSub ? y.bestSub.q.color : muted; g.font = 'bold 28px system-ui, sans-serif';
+  g.textAlign = 'right'; g.fillText(subTxt(y.bestSub), W - pad - 56, yy); g.textAlign = 'left';
+  yy += 48;
+  g.fillStyle = muted; g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('monthly.worstSub'), pad + 56, yy);
+  g.fillStyle = y.worstSub ? y.worstSub.q.color : muted; g.font = 'bold 28px system-ui, sans-serif';
+  g.textAlign = 'right'; g.fillText(subTxt(y.worstSub), W - pad - 56, yy); g.textAlign = 'left';
+  yy += 72;
+  const curVals = y.last ? y.last.scores : currentScores;
+  const gw = (W - pad*2 - 112) / 4;
+  QUADRANTS.forEach((q, i) => {
+    const x = pad + 56 + i * gw;
+    g.fillStyle = q.color; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(String(curVals[q.key]), x + gw/2, yy + 20);
+    g.fillStyle = muted; g.font = '24px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.fillText(q.icon + ' ' + q.short, x + gw/2, yy + 58);
+  });
+  g.textAlign = 'center';
+  g.fillStyle = muted; g.font = '24px system-ui, sans-serif';
+  g.fillText(t('app.tagline'), W/2, H - pad - 40);
+  drawShareQr(g, pad + 56 + 156, H - pad - 34, 156, fg, cardBg, muted);
+  showSharePreview(c.toDataURL('image/png'), t('yearly.shareText', { n: y.checkinDays }));
+}
+
 // ============ 行動 ↔ 分數關聯洞察 ============
 // 統計近 30 天打卡中，各子維度被「行動標籤」餵養的次數，與目前分數對比，
 // 找出「很努力但分數沒動」或「沒在動但分數偏低」的落差。

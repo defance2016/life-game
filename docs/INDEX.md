@@ -15,16 +15,25 @@
 | `js/04-badges.js` | 等級、`ACTION_MAP`、徽章、XP / `buildStats` |
 | `js/05-charts.js` | 今日頁狀態（`currentScores`）、雷達圖 |
 | `js/06-today.js` | 象限提示、熱力圖、子維度評分存檔 |
+| `js/06b-widgets.js` | V3.1 打卡年曆、生命平衡環、一鍵打卡、專注計時器 |
+| `js/06c-autoscore.js` | 自動評分引擎（依近 30 天行動推估子維度分） |
 | `js/07-checkin.js` | 打卡、心情、標籤、習慣、連續天數 |
 | `js/08a-trends.js` | 趨勢圖、複盤、最佳行動、心情相關性、聯動 |
-| `js/08b-monthly.js` | 策略庫、習慣 ROI、月度回顧、洞察、快照 |
+| `js/08b-monthly.js` | 策略庫、習慣 ROI、月度回顧、年度回顧、洞察、快照 |
+| `js/08c-ritual.js` | V3-A 今日聚焦儀式（選子維度→寫原因→小行動；存 profile.focus） |
+| `js/08d-weekly.js` | V3-B 本週洞察（規則模板週報＋文字／圖片分享） |
+| `js/08e-moment.js` | V3-C 成就時刻（跨門檻彈層、最強／最弱象限高亮；存 profile.moments） |
 | `js/09a-diary.js` | 日記列表、等級、徽章牆 |
+| `js/09b-qr.js` | 自繪 QR 碼（分享圖用，零依賴） |
 | `js/09b-share.js` | 分享圖配色與 canvas 繪製 |
 | `js/09c-backup.js` | 匯出／匯入、IndexedDB 自動備份、v1 搬移 |
 | `js/09d-issues.js` | 問題追蹤、實驗時間軸、提醒、願景 |
 | `js/09e-profile.js` | 個人資料、Header 人生進度、生日三段下拉 |
 | `js/09f-detail.js` | 子維度詳情、問題詳情／實驗紀錄 |
 | `js/10-app.js` | 分頁、引導、PWA、a11y、boot |
+| `js/11-challenge.js` | V3.2 打卡升級挑戰賽（自選／自訂／多人／邀請碼／節慶主題） |
+| `js/12-event-editor.js` | 賽事編輯器（設定頁匯入賽事用） |
+| `js/13-preview.js` | 賽事分享圖預覽（須排在 12 之前） |
 
 ## 常改的進入點（直接抄）
 
@@ -41,6 +50,14 @@
 | 改個人資料／生日 | `09e-profile.js` |
 | 改子維度／問題詳情彈窗 | `09f-detail.js` |
 | 改分頁／引導／PWA／a11y | `10-app.js` |
+| 改年曆／平衡環／一鍵打卡／計時器 | `06b-widgets.js` |
+| 改自動評分 | `06c-autoscore.js` |
+| 改今日聚焦儀式 | `08c-ritual.js` |
+| 改本週洞察／週報分享 | `08d-weekly.js` |
+| 改成就時刻／里程碑分享 | `08e-moment.js` |
+| 改挑戰賽／邀請碼／同場 | `11-challenge.js` |
+| 改賽事編輯器／分享圖預覽 | `12-event-editor.js` / `13-preview.js` |
+| 改 QR 碼／分享預覽彈層 | `09b-qr.js` / `09b-share.js` |
 
 ## 符號 → 檔案
 
@@ -98,7 +115,7 @@
 - var：`trendView` `keys` `am` `keys` `dated` `lastDate` `dd` `times` `subKey` `sub` `acted` `actW` `restW` `SYNERGIES`
 
 ### `08b-monthly.js`
-- fn：`renderHabitROI` `renderSynergyPreview` `renderSynergyReport` `monthlyStats` `monthlyStatsFor` `renderMonthly` `shareMonthly` `renderInsights` `renderSnapshots` `drawSnapshot`
+- fn：`renderHabitROI` `renderSynergyPreview` `renderSynergyReport` `monthlyStats` `monthlyStatsFor` `renderMonthly` `shareMonthly` `yearlyStats` `shareYearly` `renderInsights` `renderSnapshots` `drawSnapshot`
 - var：`STRATEGY_LIBRARY` `a` `deltaTxt` `deltaColor` `s` `a` `dl` `rec` `gapCls`
 
 ### `08c-ritual.js`
@@ -106,10 +123,10 @@
 - var：`FOCUS_DAYS_KEEP`
 
 ### `08d-weekly.js`
-- fn：`weekRange` `inRange` `assessmentsIn` `avgQuadScores` `quadAvgSafe` `weeklyStats` `weeklyInsightLines` `renderWeekly` `weeklyPlainText` `copyWeeklyText` `fallbackCopy` `shareWeeklyImage`
+- fn：`weekRange` `inRange` `assessmentsIn` `avgQuadScores` `quadAvgSafe` `weeklyStats` `weeklyInsightLines` `renderWeekly` `weeklyPlainText` `copyWeeklyText` `fallbackCopy` `shareWeeklyImage` `weeklyShareText`
 
 ### `08e-moment.js`
-- fn：`momentStore` `saveMomentStore` `checkSkillMoments` `checkSkillMomentsAndToast` `weeklyExtremes` `renderQuadHighlight` `showMomentToast` `flushMomentToast` `nextMomentToast`
+- fn：`momentStore` `saveMomentStore` `checkSkillMoments` `checkSkillMomentsAndToast` `weeklyExtremes` `renderQuadHighlight` `showMomentToast` `flushMomentToast` `nextMomentToast` `shareMomentImage`
 - var：`MOMENT_THRESHOLDS` `momentQueue` `momentOpenFlag`
 
 ### `09a-diary.js`
@@ -117,8 +134,8 @@
 - var：`subNames` `diaryFilter` `diaryLimit` `diaryQueryTimer` `on` `pr` `prTxt` `badgeToastQueue` `badgeToastOpen`
 
 ### `09b-share.js`
-- fn：`sharePalette` `sharePaletteForTheme` `shareHexToRgb` `sharePaletteFor` `shareThemeStyle` `shareThemeKickerKey` `shareThemeTitle` `drawShareDeco` `drawShareRibbon` `shareQrEnabled` `toggleShareQr` `renderShareQrSwitch` `drawShareQr` `shareThemeFrame` `shareThemeKickerPos` `shareCard` `shareIssueImage` `hexToRgba` `fitFont` `roundRect` `wrapText` `showSharePreview` `downloadShare` `shareNative`
-- var：`SHARE_THEME_STYLE` `SHARE_SITE_URL` `a` `x`
+- fn：`sharePalette` `sharePaletteForTheme` `shareHexToRgb` `sharePaletteFor` `shareThemeStyle` `shareThemeKickerKey` `shareThemeTitle` `drawShareDeco` `drawShareRibbon` `shareQrEnabled` `toggleShareQr` `renderShareQrSwitch` `drawShareQr` `shareThemeFrame` `shareThemeKickerPos` `shareCard` `shareIssueImage` `hexToRgba` `fitFont` `roundRect` `wrapText` `shareTagline` `showSharePreview` `copyShareText` `downloadShare` `shareNative`
+- var：`SHARE_THEME_STYLE` `SHARE_SITE_URL` `a` `x` `shareLastText`
 
 ### `09c-backup.js`
 - fn：`exportData` `openBackupDB` `idbTx` `scheduleAutoBackup` `writeAutoBackup` `pruneAutoBackups` `listAutoBackups` `renderBackupStatus` `storageUsageBytes` `fmtBytes` `renderStorageUsage` `openBackupList` `downloadAutoBackup` `restoreAutoBackup` `isValidSubKey` `validateBackup` `importData` `renderLegacyImport` `importLegacyData` `dismissLegacyImport`

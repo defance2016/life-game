@@ -189,6 +189,11 @@ const EN = {
         'share.qrSwitch': 'Show QR code on share images',
         'share.qrNote': 'Turn off to omit the QR code from share images, for platforms that restrict QR codes in images.',
         'share.lowest': 'Biggest gap: {icon} {name} ({score} pts)',
+        'share.tagline': 'My life balance index is {bi} — my biggest gap is {q}. Level up with me →',
+        'share.copyText': '📋 Copy share text',
+        'share.copied': '✅ Share text copied',
+        'share.copyFail': 'Copy failed, select the text manually',
+        'share.taglineShort': 'Level up with me →',
         'legacy.detected': 'Found v1 data (about {n} check-ins). Importing only copies into v2 — your v1 data stays untouched.',
         'legacy.decline': 'Not now',
 
@@ -335,6 +340,10 @@ const EN = {
         'monthly.deltaFlat': 'flat',
         'monthly.na': '—',
         'btn.monthlyPng': '📤 Generate monthly image',
+        'sec.yearly': 'Yearly Review',
+        'yearly.range': 'Last year ({from} ~ {to})',
+        'yearly.shareText': 'I checked in {n} days this year! Level up with me →',
+        'btn.yearlyPng': '📤 Generate yearly image',
         'roi.title': 'Habit ROI (which habits actually moved your scores)',
         'roi.hint': 'Compares how often each habit is checked vs. the change in its sub-dimension score. Skipped when data is insufficient.',
         'roi.empty': 'No habits or scores yet. Turn an effective experiment into a habit and build up scores.',
@@ -418,6 +427,8 @@ const EN = {
         'moment.strongest': '{q} is the strongest this week: {v}',
         'moment.weakest': '{q} is the weakest this week: {v}. Give it some care next week.',
         'moment.continue': 'Continue',
+        'moment.share': '📸 Share this moment',
+        'moment.shareText': 'Just leveled up my “{sub}”! Level up with me →',
         'moment.great': 'Great!',
         'weekly.pickTitle': 'Worth your attention this week',
         // ===== V3.1 =====
@@ -495,6 +506,8 @@ const EN = {
         'challenge.nameSaved': '✅ Challenge name saved',
         // Challenge progress share image
         'challenge.shareProgress': '📈 Share progress',
+        'challenge.shareProgressText': 'I reached {cur}/{goal} in “{name}” — join me →',
+        'challenge.shareDoneText': 'I finished the “{name}” challenge — join me →',
         'challenge.progressKicker': '🏆 Challenge progress',
         'challenge.trailTitle': 'Daily check-in trail',
         'challenge.trailNote': 'Lit boxes are days you checked in; today has an outline.',
@@ -517,6 +530,7 @@ const EN = {
         'challenge.you': 'You',
         'challenge.seasonStreak': '{n} weeks of season challenges in a row',
         'challenge.partySize': '{n} in this challenge',
+        'challenge.joinedN': '{n} joined your challenge',
         'challenge.partyUpdated': '👥 Crew list updated — {n} in this challenge',
         // ⑥ More challenge types
         'challenge.days10.name': 'Check in 10 days', 'challenge.days10.desc': 'Check in on 10 days within 30 days (not necessarily in a row)',
