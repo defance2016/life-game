@@ -15,7 +15,10 @@
 ```
 life-game.html      頁面骨架 + 25 個 <script defer>（樣式抽到 styles.css）
 styles.css          全部樣式（從 html 的 <style> 抽出；改它一樣要升 CACHE）
-index.html          GitHub Pages 首頁轉址到 life-game.html
+index.html          GitHub Pages 首頁：落地頁（產品說明＋FAQ＋結構化數據）＋延遲轉址到 life-game.html
+robots.txt          爬蟲規則：歡迎所有搜索與 AI 爬蟲收錄
+sitemap.xml         站點地圖，列出 index.html 與 life-game.html
+llms.txt            給 AI 爬蟲的站點說明書（Markdown，llms.txt 標準）
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 images/icons/        PWA 圖示 PNG（產生物，勿手改；見 docs/guides/pwa-icons.md）
 images/screenshots/  README 截圖（Playwright 產生）

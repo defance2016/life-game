@@ -3,23 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Level up your life</title>
-<meta http-equiv="refresh" content="0; url=./life-game.html">
-<link rel="canonical" href="./life-game.html">
+<title>人生升級手冊 · Life Upgrade Handbook — 把自我提升變成一場遊戲</title>
+<meta name="description" content="人生升級手冊（Life Upgrade Handbook）是一個純前端、開源、免費的自我提升 PWA：用四象限雷達、每日打卡、日記與挑戰賽，把成長變成可量化、可分享的數據。免註冊、離線可用，資料只留在你的瀏覽器。">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://defance2016.github.io/life-game/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="人生升級手冊 · Life Upgrade Handbook">
+<meta property="og:description" content="用四象限雷達把自我提升變成一場可量化、可迭代的遊戲。免註冊、離線可用、資料只留在你的瀏覽器。">
+<meta property="og:url" content="https://defance2016.github.io/life-game/">
+<meta property="og:image" content="https://defance2016.github.io/life-game/images/screenshots/og-image.png">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="人生升級手冊 · Life Upgrade Handbook">
+<meta name="twitter:description" content="用四象限雷達把自我提升變成一場可量化、可迭代的遊戲。免註冊、離線可用、資料只留在你的瀏覽器。">
+<meta name="twitter:image" content="https://defance2016.github.io/life-game/images/screenshots/og-image.png">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="./manifest.json">
+<meta http-equiv="refresh" content="3; url=./life-game.html">
 <style>
-  html { background: #f4f6f8; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-         font-family: 'Segoe UI', 'Noto Sans TC', sans-serif; color: #1f2937; }
-  a { color: #0f766e; font-weight: 600; }
+  :root { --bg: #f4f6f8; --fg: #1f2937; --muted: #4b5563; --accent: #0f766e; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', 'Noto Sans TC', sans-serif;
+         color: var(--fg); background: var(--bg); line-height: 1.6; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 1.7rem; line-height: 1.3; margin: .2rem 0 .6rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+  p { margin: .4rem 0; color: var(--muted); }
+  .cta { display: inline-block; margin: 1rem 0 .2rem; padding: 12px 22px; border-radius: 999px;
+         background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+  .cta:hover { opacity: .92; }
+  .auto { color: var(--muted); font-size: .9rem; }
+  ul { padding-left: 1.2rem; margin: .4rem 0; color: var(--muted); }
+  li { margin: .18rem 0; }
+  details { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: .5rem 0; border: 1px solid rgba(127,127,127,.18); }
+  summary { font-weight: 600; cursor: pointer; }
+  .shot { width: 100%; max-width: 360px; border-radius: 16px; margin-top: 1rem; }
   @media (prefers-color-scheme: dark) {
-    html { background: #0f172a; } body { color: #e2e8f0; } a { color: #5eead4; }
+    :root { --bg: #0f172a; --fg: #e2e8f0; --muted: #94a3b8; --accent: #14b8a6; --card: #1e293b; }
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "人生升級手冊 · Life Upgrade Handbook",
+  "alternateName": "Level up your life",
+  "url": "https://defance2016.github.io/life-game/",
+  "description": "用四象限雷達把自我提升變成一場可量化、可迭代的遊戲。純前端、開源、免註冊、離線可用的自我提升 PWA。",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "四象限雷達與 12 子維度評分",
+    "每日打卡、心情記錄、日記",
+    "習慣追蹤與連續天數",
+    "挑戰賽（多人、邀請碼、節慶主題）",
+    "本週洞察、月度回顧、年度回顧",
+    "一鍵分享成圖片（含 QR 碼）",
+    "PWA 離線可用、中英雙語、深色模式",
+    "資料只存在瀏覽器，不經伺服器"
+  ],
+  "screenshot": "https://defance2016.github.io/life-game/images/screenshots/og-image.png",
+  "image": "https://defance2016.github.io/life-game/images/screenshots/og-image.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "人生升級手冊是免費的嗎？",
+      "acceptedAnswer": { "@type": "Answer", "text": "是的，完全免費且開源（MIT 授權），免註冊、免登入。" }
+    },
+    {
+      "@type": "Question",
+      "name": "我的資料安全嗎？會上傳到伺服器嗎？",
+      "acceptedAnswer": { "@type": "Answer", "text": "資料只存在你裝置的瀏覽器 LocalStorage 裡，不會上傳任何伺服器。純前端零依賴，也沒有帳號系統。" }
+    },
+    {
+      "@type": "Question",
+      "name": "沒有網路也能用嗎？",
+      "acceptedAnswer": { "@type": "Answer", "text": "可以。它是一個 PWA，可安裝到手機主畫面並離線使用，所有資料都在本機。" }
+    },
+    {
+      "@type": "Question",
+      "name": "它和一般習慣追蹤 App 有什麼不同？",
+      "acceptedAnswer": { "@type": "Answer", "text": "它用四象限雷達（心、身、靈、志業）與 12 個子維度，把整體生命平衡變成可視化數據，並結合每日打卡、挑戰賽、週報與可分享的圖片，讓成長像遊戲一樣可量化、可迭代。" }
+    },
+    {
+      "@type": "Question",
+      "name": "支援哪些裝置與語言？",
+      "acceptedAnswer": { "@type": "Answer", "text": "任何現代瀏覽器都能用，手機可安裝為 PWA；支援繁體中文與英文，內建深色模式。" }
+    }
+  ]
+}
+</script>
 </head>
 <body>
-<!-- GitHub Pages 首頁是 /life-game/，這個檔把它導到真正的 App。
-     meta refresh 之外再放一個連結，避免某些瀏覽器停用自動轉址時卡住。 -->
-<noscript><a href="./life-game.html">開啟 Level up your life</a></noscript>
-<script>location.replace('./life-game.html' + location.hash);</script>
+<main>
+  <h1>人生升級手冊 · Life Upgrade Handbook</h1>
+  <p>用四象限雷達，把「自我提升」變成一場可量化、可迭代的遊戲。</p>
+
+  <a class="cta" href="./life-game.html">立即開啟 App →</a>
+  <p class="auto">正在自動跳轉… 若沒有反應，請點上方按鈕。<a href="./life-game.html">開啟人生升級手冊</a></p>
+
+  <h2>核心功能</h2>
+  <ul>
+    <li>四象限雷達（心、身、靈、志業）與 12 子維度評分</li>
+    <li>每日打卡、心情記錄、日記與標籤</li>
+    <li>習慣追蹤、連續天數、等級、XP 與徽章</li>
+    <li>挑戰賽：自選或自訂目標，可多人加入、邀請碼邀請、節慶主題</li>
+    <li>本週洞察、月度回顧、年度回顧、成就時刻</li>
+    <li>一鍵分享成圖片（含自繪 QR 碼），適合發到社群</li>
+    <li>自動評分引擎、習慣 ROI、心情相關性、跨象限聯動</li>
+    <li>PWA 離線可用、中英雙語、深色模式、資料匯出與自動備份</li>
+  </ul>
+
+  <h2>為什麼值得用</h2>
+  <p>純前端、零依賴、無 build：直接用瀏覽器開啟就能跑。免註冊、免登入、免網路，資料只留在你自己的瀏覽器裡。開源 MIT 授權，隨時可自行檢視與部署。</p>
+
+  <h2>常見問題</h2>
+  <details><summary>人生升級手冊是免費的嗎？</summary><p>是的，完全免費且開源（MIT 授權），免註冊、免登入。</p></details>
+  <details><summary>我的資料安全嗎？會上傳到伺服器嗎？</summary><p>資料只存在你裝置的瀏覽器 LocalStorage 裡，不會上傳任何伺服器。</p></details>
+  <details><summary>沒有網路也能用嗎？</summary><p>可以。它是 PWA，可安裝到手機主畫面並離線使用。</p></details>
+  <details><summary>它和一般習慣追蹤 App 有什麼不同？</summary><p>它用四象限雷達與 12 個子維度，把整體生命平衡變成可視化數據，並結合打卡、挑戰賽、週報與可分享圖片，讓成長像遊戲一樣可量化。</p></details>
+  <details><summary>支援哪些裝置與語言？</summary><p>任何現代瀏覽器都能用，手機可安裝為 PWA；支援繁體中文與英文，內建深色模式。</p></details>
+
+  <img class="shot" src="./images/screenshots/today-mobile.png" alt="人生升級手冊今日頁截圖" loading="lazy">
+  <p>更多截圖與說明見 <a href="./life-game.html">線上 App</a> 與 <a href="https://github.com/defance2016/life-game">GitHub 原始碼</a>。</p>
+</main>
+<script>setTimeout(function(){ location.replace('./life-game.html' + location.hash); }, 1500);</script>
 </body>
 </html>

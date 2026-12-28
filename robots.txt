@@ -1,0 +1,35 @@
+# robots.txt — 歡迎所有搜索與 AI 爬蟲收錄
+# 開源自我提升 PWA（MIT），內容公開，無理由擋爬蟲。
+
+User-agent: *
+Allow: /
+
+# 明確歡迎 AI 爬蟲（部分站點預設封鎖，這裡反向表態「歡迎收錄」）
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://defance2016.github.io/life-game/sitemap.xml
