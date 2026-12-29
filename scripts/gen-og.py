@@ -13,6 +13,7 @@
   /usr/local/bin/python3 scripts/gen-og.py
 """
 import base64
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -106,6 +107,16 @@ try:
         layout.wait_for_timeout(200)
         layout.screenshot(path=str(OUT), clip={'x': 0, 'y': 0, 'width': 1200, 'height': 630})
         b.close()
+    # 社群 OG 圖 300KB 偏大，預載會慢；有 zopflipng 就無損壓縮（沒裝則靜默略過）
+    if shutil.which('zopflipng'):
+        before = OUT.stat().st_size
+        tmp = OUT.with_suffix('.tmp.png')
+        subprocess.run(['zopflipng', '-m', '--lossy_8bit', str(OUT), str(tmp)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if tmp.exists() and tmp.stat().st_size < before:
+            tmp.replace(OUT)
+        else:
+            tmp.unlink(missing_ok=True)
     print(f'  {OUT.relative_to(ROOT)}  1200x630  {OUT.stat().st_size/1024:.0f} KB')
 finally:
     srv.terminate()

@@ -18,12 +18,10 @@ jobs:
         with:
           node-version: '22'
 
-      # check-sw-cache 需要 git 才能比對工作區與 HEAD
-      - name: 靜態檢查（語法、defer、行內事件、前向引用、SW 快取）
+      # check-sw-cache 需要 git 才能比對工作區與 HEAD；
+      # verify.sh 內已含 manifest 可安裝性，不另跑 check-manifest.py。
+      - name: 靜態檢查（語法、defer、行內事件、前向引用、SW 快取、manifest）
         run: sh scripts/verify.sh
-
-      - name: manifest 可安裝性
-        run: python3 scripts/check-manifest.py
 
       # 圖示是產生物：手改 PNG 或忘記重跑腳本都會讓兩者不一致。
       - name: 圖示需與 gen-icons.py 一致

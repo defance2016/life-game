@@ -111,7 +111,7 @@ git tag -a v2.1 -m "v2.1：這次的重點"
 git push origin refs/tags/v2.1
 ```
 
-目前已有的 tag：`v1.0-stable`、`v2.0`。
+目前已有的 tag：`v1.0-stable`、`v2.0`、`v2.1`、`v3.0`。
 
 ---
 
