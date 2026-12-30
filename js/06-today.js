@@ -4,8 +4,9 @@
 // ============ 象限失衡提示 ============
 function renderInsight(){
   const el = document.getElementById('insight');
-  const vals = { mind: currentScores.mind, body: currentScores.body, spirit: currentScores.spirit, voc: currentScores.voc };
-  const avg = DIM_ORDER.reduce((a,d)=>a+vals[d],0) / 4;
+  const vals = {};
+  DIM_ORDER.forEach(d => { vals[d] = currentScores[d] || 0; });
+  const avg = DIM_ORDER.length ? DIM_ORDER.reduce((a,d)=>a+vals[d],0) / DIM_ORDER.length : 0;
   // 找最低象限
   let lowKey = DIM_ORDER[0], highKey = DIM_ORDER[0];
   DIM_ORDER.forEach(d => { if (vals[d] < vals[lowKey]) lowKey = d; if (vals[d] > vals[highKey]) highKey = d; });
@@ -70,6 +71,9 @@ ${q.subs.map(sub => {
 }).join('')}
     </div>`).join('');
   bindLongPress(grid);
+  // 個人化會增減子維度 → 標題的數字也要跟著變（原本寫死 12）
+  const title = document.querySelector('.heat-wrap .heat-title');
+  if(title){ const n = QUADRANTS.reduce((a,q)=>a+q.subs.length,0); title.textContent = t('heat.titleN', { n }); }
 }
 
 // 長按熱力圖格子 → 開子維度詳情；短按 → 跳到滑桿

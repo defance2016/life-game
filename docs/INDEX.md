@@ -83,16 +83,16 @@
 - var：`NS` `nsKey` `SCHEMA_VERSION` `SCHEMA_KEY` `MIGRATIONS` `subs` `experiments` `id` `ts`
 
 ### `03-model.js`
-- fn：`dateStr` `sinceDate` `today` `defaultSubs` `subsFromQuadrantScores` `subsFromQuadrantKeys` `quadrantScores` `normalizedSubs`
-- var：`db` `v` `v` `last` `sameScores` `runStart` `v` `QUADRANTS` `SUB_INDEX` `QUAD_INDEX` `DIM_ORDER`
+- fn：`dateStr` `sinceDate` `today` `rebuildDimIndex` `defaultSubs` `subsFromQuadrantScores` `subsFromQuadrantKeys` `quadrantScores` `normalizedSubs`
+- var：`db` `v` `v` `last` `sameScores` `runStart` `v` `DEFAULT_QUADRANTS` `QUADRANTS` `SUB_INDEX` `QUAD_INDEX` `DIM_ORDER`
 
 ### `04-badges.js`
 - fn：`badgeGroupOf` `badgeDef` `dayDiff` `ymdToUTC` `dateDiff` `longestStreakRun` `checkinHitsSub` `buildStats` `evaluateBadges` `issues_count` `badgeProgress` `levelFromCount` `computeProgress` `backfillBadges` `checkAndUnlockBadges`
 - var：`TIERS` `TIER_ORDER` `TIER_RANK` `ACTION_MAP` `BADGE_DEFS` `BADGE_GROUPS` `BADGE_MAP` `LEVELS` `QUAD_LEVEL_STEPS` `v` `el`
 
 ### `05-charts.js`
-- fn：`isDark` `chartTickColor` `chartGridColor` `chartAngleColor` `chartLegendColor` `GOAL_COLOR` `createRadarChart` `updateRadarData` `refreshRadarChart` `syncScoreCards` `renderRadar` `renderRadarHint`
-- var：`currentScores` `currentSubs` `selectedMood` `DIM_COLORS` `coloredAxesPlugin`
+- fn：`isDark` `chartTickColor` `chartGridColor` `chartAngleColor` `chartLegendColor` `dimColor` `GOAL_COLOR` `createRadarChart` `updateRadarData` `refreshRadarChart` `renderScoreCards` `syncScoreCards` `renderRadar` `renderRadarHint`
+- var：`currentScores` `currentSubs` `selectedMood` `coloredAxesPlugin`
 
 ### `06-today.js`
 - fn：`renderInsight` `balanceIndex` `heatColor` `renderHeatmap` `onHeatClick` `bindLongPress` `jumpToSub` `renderQuadrants` `subActionDates` `recentActionCount` `setPillarGoal` `renderPillarGoals` `renderGoalSummary` `toggleQuad` `setSub` `setGoal` `markStale` `clearStale` `saveScores`
@@ -152,6 +152,9 @@
 ### `09f-detail.js`
 - fn：`subScoreHistory` `openSubDetail` `closeSubDetail` `openIssueModal` `closeIssueModal` `renderIssueModal` `saveExperiment` `deleteExperiment` `setVerdict` `makeHabit` `finishMakeHabit` `openHabitSubPicker` `closeHabitSubPicker` `pickHabitSub` `skipHabitSub` `cycleIssueQuad` `addIssue` `toggleIssue` `deleteIssue` `escapeHtml`
 - var：`activeIssueId` `pendingHabit`
+
+### `09g-dims.js`
+- fn：`getDimsSetting` `saveDimsSetting` `applyDimsSetting` `dimsKey` `toggleDimSub` `renameDimSub` `addDimSub` `addDimQuad` `removeDimCustom` `resetDimsSetting` `dimNameOf` `dimsEncode` `dimsDecode` `copyDimsCode` `importDimsCode` `renderDimsSettings`
 
 ### `10-app.js`
 - fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `showUpdateToast` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `renderTabIcons` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`

@@ -93,8 +93,9 @@ const BADGE_DEFS = [
 BADGE_DEFS.forEach(b => {
   if(b.quadKey){
     // 象限成長徽章：名稱/描述帶入象限短名與分數
-    Object.defineProperty(b, 'name', { get(){ return t('badge.quad.name', { quad: t('quad.short.' + b.quadKey), v: b.target }); } });
-    Object.defineProperty(b, 'desc', { get(){ return t('badge.quad.desc', { quad: t('quad.short.' + b.quadKey), v: b.target }); } });
+    const qShort = () => { const q = QUAD_INDEX[b.quadKey]; return q ? q.short : t('quad.short.' + b.quadKey); };
+    Object.defineProperty(b, 'name', { get(){ return t('badge.quad.name', { quad: qShort(), v: b.target }); } });
+    Object.defineProperty(b, 'desc', { get(){ return t('badge.quad.desc', { quad: qShort(), v: b.target }); } });
   } else {
     Object.defineProperty(b, 'name', { get(){ return t('badge.' + b.code + '.name'); } });
     Object.defineProperty(b, 'desc', { get(){ return t('badge.' + b.code + '.desc'); } });

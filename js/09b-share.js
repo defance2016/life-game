@@ -329,10 +329,12 @@ function shareCard(){
   const R = 215, LABEL_OFF = 46, LABEL_H = 30;
   const cy = badgeY + RADAR_GAP + LABEL_H / 2 + LABEL_OFF + R;
   const radarBottom = cy + R + LABEL_OFF + LABEL_H / 2;
+  const nAx = Math.max(1, QUADRANTS.length);
+  const cols = Math.min(2, nAx), cardRows = Math.ceil(nAx / cols);
   const cardW = 220, cardH = 120, gap = 24;
-  const startX = W/2 - (cardW*2 + gap)/2;
+  const startX = W/2 - (cardW*cols + gap*(cols-1))/2;
   const startY = radarBottom + 34;
-  const cardsBottom = startY + cardH*2 + gap;
+  const cardsBottom = startY + cardRows*cardH + (cardRows-1)*gap;
   const lowY = cardsBottom + 45;   // 瓶頸文字基準線
   const dateY = lowY + 48;         // 日期基準線
   const QR_SIZE = 190;
@@ -375,7 +377,7 @@ function shareCard(){
 
   // 雷達圖（手繪）
   const cx = W/2;
-  const axes = QUADRANTS; // 4 軸
+  const axes = QUADRANTS; // 依目前象限數（預設 4 軸；個人化可增減）
   const scoreOf = (q)=> currentScores[q.key];
   // 同心網格
   g.strokeStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.10)';
@@ -384,7 +386,7 @@ function shareCard(){
     const rr = R * ring/5;
     g.beginPath();
     axes.forEach((q,i)=>{
-const a = -Math.PI/2 + i * (2*Math.PI/4);
+const a = -Math.PI/2 + i * (2*Math.PI/nAx);
 const x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr;
 i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
     });
@@ -392,13 +394,13 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   }
   // 軸線
   axes.forEach((q,i)=>{
-    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    const a = -Math.PI/2 + i * (2*Math.PI/nAx);
     g.strokeStyle = dark ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.12)';
     g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx + Math.cos(a)*R, cy + Math.sin(a)*R); g.stroke();
   });
   // 分數多邊形
   const pts = axes.map((q,i)=>{
-    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    const a = -Math.PI/2 + i * (2*Math.PI/nAx);
     const v = Math.max(0, Math.min(10, scoreOf(q))) / 10;
     return { x: cx + Math.cos(a)*R*v, y: cy + Math.sin(a)*R*v, q };
   });
@@ -414,7 +416,7 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
     g.lineWidth = 3; g.strokeStyle = cardBg; g.stroke();
   });
   axes.forEach((q,i)=>{
-    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    const a = -Math.PI/2 + i * (2*Math.PI/nAx);
     const lx = cx + Math.cos(a)*(R+LABEL_OFF), ly = cy + Math.sin(a)*(R+LABEL_OFF);
     const label = `${q.icon} ${q.short}`;
     g.font = `700 30px ${family}`;
@@ -427,9 +429,9 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   });
   g.textBaseline = 'alphabetic';
 
-  // 四象限分數卡片
+  // 象限分數卡片（依實際象限數排 2 欄多列）
   axes.forEach((q,i)=>{
-    const col = i % 2, row = Math.floor(i/2);
+    const col = i % cols, row = Math.floor(i/cols);
     const x = startX + col*(cardW+gap);
     const y = startY + row*(cardH+gap);
     g.fillStyle = dark ? hexToRgba(q.color,.16) : hexToRgba(q.color,.10);
@@ -623,7 +625,8 @@ function wrapText(g, text, x, y, maxW, lineH, maxLines, measureOnly){
 // 取四象限當前分數算平衡指數，再挑最弱的象限。
 function shareTagline(){
   if(typeof currentScores === 'undefined') return t('share.text');
-  const vals = { mind: currentScores.mind, body: currentScores.body, spirit: currentScores.spirit, voc: currentScores.voc };
+  const vals = {};
+  DIM_ORDER.forEach(k => { vals[k] = currentScores[k] || 0; });
   const bi = (typeof balanceIndex === 'function') ? balanceIndex(vals) : 0;
   let lowKey = DIM_ORDER[0];
   DIM_ORDER.forEach(k => { if ((Number(vals[k])||0) < (Number(vals[lowKey])||0)) lowKey = k; });

@@ -246,7 +246,9 @@ function today(){
 // 維度結構：4 象限 → 每象限 3 子維度
 // 象限分 = 該象限子維度平均（四舍五入到整數，雷達圖/趨勢/舊資料兼容都用它）
 // ============================================================
-const QUADRANTS = [
+// 內建預設（不可變動的來源）：正式使用的 QUADRANTS 由 rebuildDimIndex() 依預設 + 個人化覆蓋組出。
+// 個人化存在 profile.dims = { disabled:[subKey], rename:{subKey:'名'}, quads:[{key,name,icon,color,subs:[{key,name}]}] }
+const DEFAULT_QUADRANTS = [
   { key:'mind',   icon:'🧠', color:'#3b82f6', subs:[
     { key:'mindLearn' },
     { key:'mindFocus' },
@@ -269,26 +271,83 @@ const QUADRANTS = [
   ]},
 ];
 
-// 為象限/子維度註冊 name / short：之後任何 q.name / sub.name 都會跟著語言變。
-// name 例：'心 Mind' / 'Mind'；short 例：'心' / 'Mind'
-QUADRANTS.forEach(q => {
-  Object.defineProperty(q, 'name',  { get(){ return t('quad.' + q.key); } });
-  Object.defineProperty(q, 'short', { get(){ return t('quad.short.' + q.key); } });
-  q.subs.forEach(s => {
-    Object.defineProperty(s, 'name',  { get(){ return t('sub.' + s.key); } });
-    Object.defineProperty(s, 'short', { get(){ return t('sub.short.' + s.key); } });
-  });
-});
-
+// 正式使用的容器：內容由 rebuildDimIndex() 就地重填（很多檔案捕獲了這個 ident，不能換成新陣列）
+const QUADRANTS = [];
 // 預建索引：子維度 key → { quad, sub }；象限 key → quad
 const SUB_INDEX = {};
 const QUAD_INDEX = {};
-QUADRANTS.forEach(q => {
-  QUAD_INDEX[q.key] = q;
-  q.subs.forEach(sub => { SUB_INDEX[sub.key] = { quad: q, sub }; });
-});
+const DIM_ORDER = [];
 
-const DIM_ORDER = QUADRANTS.map(q => q.key);
+// 依個人化設定（profile.dims）重建 QUADRANTS / SUB_INDEX / QUAD_INDEX / DIM_ORDER。
+// 預設（dims 為空）結果與原本的 4×3 完全一致。
+// dims = { disabled:[subKey], rename:{subKey:'名字'}, quads:[{key,name,icon,color,subs:[{key,name}]}] }
+function rebuildDimIndex(dims){
+  dims = (dims && typeof dims === 'object') ? dims : {};
+  const disabled = new Set(Array.isArray(dims.disabled) ? dims.disabled : []);
+  const rename = (dims && typeof dims.rename === 'object' && dims.rename) ? dims.rename : {};
+  const quads = [];
+  const cloneSub = (sub, quadKey) => {
+    if (disabled.has(sub.key)) return null;
+    const out = { key: sub.key };
+    const nm = rename[sub.key] || sub.name;
+    if (nm) out.customName = nm;
+    out.quadKey = quadKey;
+    return out;
+  };
+  // 個人新增、附掛在內建象限底下的子維度（dims.extraSubs）
+  const extraSubs = Array.isArray(dims.extraSubs) ? dims.extraSubs : [];
+  // 1) 預設象限（套用停用/改名 + 附掛自訂子維度）
+  DEFAULT_QUADRANTS.forEach(q => {
+    const subs = q.subs.map(s => cloneSub(s, q.key)).filter(Boolean);
+    extraSubs.forEach(e => {
+      if(!e || e.quad !== q.key || !e.key || disabled.has(e.key)) return;
+      const out = { key: e.key, custom: true, quadKey: q.key };
+      const nm = e.name || rename[e.key];
+      if (nm) out.customName = nm;
+      subs.push(out);
+    });
+    if (!subs.length) return; // 整象限子維度被停光 → 不留空象限
+    quads.push({ key: q.key, icon: q.icon, color: q.color, subs, builtin: true });
+  });
+  // 2) 個人新增象限（dims.quads）
+  (Array.isArray(dims.quads) ? dims.quads : []).forEach(q => {
+    if (!q || !q.key || !Array.isArray(q.subs)) return;
+    const subs = q.subs.map(s => {
+      if (disabled.has(s.key)) return null;
+      const out = { key: s.key, custom: true };
+      const nm = s.name || rename[s.key];
+      if (nm) out.customName = nm;
+      out.quadKey = q.key;
+      return out;
+    }).filter(Boolean);
+    if (!subs.length) return;
+    quads.push({ key: q.key, icon: q.icon || '⭐', color: q.color || '#64748b', subs, custom: true, customName: q.name || '' });
+  });
+  // 就地重填（維持 ident）
+  QUADRANTS.length = 0;
+  quads.forEach(q => QUADRANTS.push(q));
+  Object.keys(SUB_INDEX).forEach(k => delete SUB_INDEX[k]);
+  Object.keys(QUAD_INDEX).forEach(k => delete QUAD_INDEX[k]);
+  QUADRANTS.forEach(q => {
+    QUAD_INDEX[q.key] = q;
+    q.subs.forEach(sub => { SUB_INDEX[sub.key] = { quad: q, sub }; });
+  });
+  DIM_ORDER.length = 0;
+  QUADRANTS.forEach(q => DIM_ORDER.push(q.key));
+  // 名稱 getter 要在內容填好之後才掛（Object.defineProperty 對新物件建立）
+  QUADRANTS.forEach(q => {
+    Object.defineProperty(q, 'name',  { get(){ return q.customName || t('quad.' + q.key); }, configurable:true });
+    Object.defineProperty(q, 'short', { get(){ return q.customName || t('quad.short.' + q.key); }, configurable:true });
+    q.subs.forEach(sub => {
+      Object.defineProperty(sub, 'name',  { get(){ return sub.customName || t('sub.' + sub.key); }, configurable:true });
+      Object.defineProperty(sub, 'short', { get(){ return sub.customName || t('sub.short.' + sub.key); }, configurable:true });
+    });
+  });
+  return QUADRANTS.length;
+}
+
+// 模組載入時先用預設建好，讓後面檔案的頂層執行（例如 05-charts 的 let currentScores）能用到正確索引。
+rebuildDimIndex(db.get('profile', {}).dims);
 
 function defaultSubs(){
   const s = {};

@@ -425,6 +425,8 @@ Object.assign(I18N['en'], EN);
 applyI18n();
 renderTabIcons();
 migrateStorage();
+// 個人化維度（profile.dims）在 03-model 頂層已建過一次；這裡再套一次，確保遷移後狀態一致
+rebuildDimIndex(getDimsSetting());
 reloadAppState();
 initProfile();
 initVision();
@@ -442,6 +444,7 @@ renderHabitList();
 renderStrategyList();
 renderHabits();
 renderGuide();
+renderDimsSettings();
 renderLegacyImport();
 // 自動備份：起步時讀回最後備份時間，並在前景停留時定期補備份
 listAutoBackups().then(list => {

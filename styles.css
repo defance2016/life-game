@@ -80,6 +80,26 @@
   .birth-row select:focus { border-color:#0f766e; }
   .birth-row #profBirthY { flex:1.4; }
   .prof-note { font-size:12px; color:#9ca3af; }
+  /* ===== 維度設定（09g-dims）===== */
+  .dims-desc { font-size:12px; color:#6b7280; margin-bottom:8px; line-height:1.5; }
+  .dim-quad { border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; margin-bottom:8px; }
+  .dim-quad-head { display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:13px; margin-bottom:6px; }
+  .dim-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+  .dim-row input[type="checkbox"] { flex:none; width:auto; }
+  .dim-swatch { flex:none; font-size:12px; min-width:56px; }
+  .dim-name { flex:1; min-width:0; border:1px solid #e5e7eb; border-radius:8px; padding:4px 8px; font-size:14px; outline:none; }
+  .dim-name:focus { border-color:#0f766e; }
+  .dim-del { flex:none; cursor:pointer; color:#9ca3af; font-size:12px; padding:0 4px; }
+  .dim-del:hover { color:#ef4444; }
+  .dim-add-sub, .dim-add-quad, .dim-import { display:flex; gap:6px; align-items:center; margin-top:6px; }
+  .dim-add-quad, .dim-import { margin-top:10px; }
+  .dim-add-quad span { flex:none; font-size:12px; color:#6b7280; }
+  .dim-add-sub input, .dim-add-quad input, .dim-import input { flex:1 1 60px; width:auto; min-width:0; border:1px solid #e5e7eb; border-radius:8px; padding:5px 8px; font-size:14px; outline:none; }
+  .prof-field .dim-add-sub input, .prof-field .dim-add-quad input, .prof-field .dim-import input { width:auto; flex:1 1 60px; }
+  .prof-field .dim-add-sub button, .prof-field .dim-add-quad button, .prof-field .dim-import button { width:auto; margin-top:0; }
+  .prof-field .dim-row input[type="checkbox"] { width:auto; padding:0; }
+  .dim-add-sub button, .dim-add-quad button, .dim-import button, .dim-actions button { flex:none; width:auto; display:inline-block; margin-top:0; font-size:12px; padding:5px 10px; }
+  .dim-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 
   /* 圖表容器必須有高度（Chart.js maintainAspectRatio:false + 父層 height=0 會畫不出來）
      全寬卡片用 clamp 控制高度，避免雷達圖被拉成正方形時過高 */

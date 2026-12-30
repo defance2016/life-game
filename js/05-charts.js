@@ -19,7 +19,8 @@ function chartLegendColor(){ return isDark() ? '#cbd5e1' : '#374151'; }
 
 // ============ 雷達圖 ============
 // 每個方向對應的顏色（與分數卡片一致）
-const DIM_COLORS = Object.fromEntries(QUADRANTS.map(q => [q.key, q.color]));
+// 每次現算：個人化維度（09g-dims）可能新增/改名象限，模組載入時的一次性快照會過期
+function dimColor(key){ const q = QUAD_INDEX[key]; return (q && q.color) || '#64748b'; }
 
 // 自訂 plugin：Chart.js 雷達圖一條線只能一個顏色，所以在每個軸方向重描一次
 // 從原點到該軸頂點的線段，用該方向的顏色（包圍的多邊形仍用統一顏色）。
@@ -31,7 +32,7 @@ const coloredAxesPlugin = {
     const points = meta && meta.data;
     if (!scale || !points) return;
     const ctx = chart.ctx;
-    const colors = DIM_ORDER.map(d => DIM_COLORS[d]);
+    const colors = DIM_ORDER.map(d => dimColor(d));
     const center = { x: scale.xCenter, y: scale.yCenter };
     ctx.save();
     points.forEach((pt, i)=>{
@@ -39,7 +40,7 @@ if (pt.skip || pt.hidden) return;
 ctx.beginPath();
 ctx.moveTo(center.x, center.y);
 ctx.lineTo(pt.x, pt.y);
-ctx.strokeStyle = colors[i % 4];
+ctx.strokeStyle = colors[i % Math.max(1, colors.length)];
 ctx.lineWidth = 2.5;
 ctx.lineCap = 'round';
 ctx.stroke();
@@ -56,11 +57,11 @@ function createRadarChart(){
   if (!ctx) return null;
   if (!chartReady()) { showChartUnavailable(); return null; }
   if (radarChart) radarChart.destroy();
-  const colors = DIM_ORDER.map(d => DIM_COLORS[d]);
+  const colors = DIM_ORDER.map(d => dimColor(d));
   radarChart = new Chart(ctx, {
     type: 'radar',
     data: {
-labels: DIM_ORDER.map(k => t('quad.short.' + k)),
+labels: QUADRANTS.map(q => q.short),
 datasets: [
   {
     label: t('radar.score'),
@@ -100,7 +101,7 @@ scales:{
   r:{
     min:0, max:10,
     ticks:{stepSize:2, color:chartTickColor(), showLabelBackdrop:false},
-    pointLabels:{ color:(c)=>colors[c.index % 4], font:{ weight:'600', size:12 } },
+    pointLabels:{ color:(c)=>colors[c.index % Math.max(1, colors.length)], font:{ weight:'600', size:12 } },
     grid:{ color:chartGridColor() },
     angleLines:{ color:chartAngleColor() }
   }
@@ -121,7 +122,7 @@ function updateRadarData(){
   const goals = db.getGoals();
   const line = radarChart.data.datasets[0];
   line.data = DIM_ORDER.map(d => currentScores[d]);
-  line.pointBackgroundColor = DIM_ORDER.map(d => DIM_COLORS[d]);
+  line.pointBackgroundColor = DIM_ORDER.map(d => dimColor(d));
   const goalDs = radarChart.data.datasets[1];
   // 未設的象限用 null：線段斷開，避免目標線與現狀線完全重疊而看不出差別
   goalDs.data = DIM_ORDER.map(d => goals[d] != null ? goals[d] : null);
@@ -146,12 +147,24 @@ function refreshRadarChart(){
   } catch(e){ console.error('[radar-resize]', e); }
 }
 
-// 分數卡片同步
+// 分數卡片：依 QUADRANTS 重建（個人化可增減象限），內建 4 個 id（sv-mind…）維持不變
+function renderScoreCards(){
+  const wrap = document.querySelector('.scores');
+  if(!wrap) return;
+  const builtin = { mind:1, body:1, spirit:1, voc:1 };
+  wrap.innerHTML = QUADRANTS.map(q => {
+    // 內建 4 個靠 .s-xxx 樣式上色；自訂象限沒有寫死的 class，用 inline style 接象限色
+    const st = builtin[q.key] ? '' : ` style="background:${q.color}1a"`;
+    const vst = builtin[q.key] ? '' : ` style="color:${q.color}"`;
+    return `<div class="score-item s-${q.key}"${st}><div class="val" id="sv-${q.key}"${vst}>${currentScores[q.key]}</div><div class="label">${escapeHtml(q.name)}</div></div>`;
+  }).join('');
+}
+// 分數卡片同步（拖滑桿高頻路徑：不重建 DOM，只改數字）
 function syncScoreCards(){
-  const map = { mind:'sv-mind', body:'sv-body', spirit:'sv-spirit', voc:'sv-voc' };
-  Object.keys(map).forEach(k => {
-    const el = document.getElementById(map[k]);
-    if (el) el.textContent = currentScores[k];
+  if(!document.querySelector('.scores .score-item')) return renderScoreCards();
+  QUADRANTS.forEach(q => {
+    const el = document.getElementById('sv-' + q.key);
+    if (el) el.textContent = currentScores[q.key];
   });
 }
 

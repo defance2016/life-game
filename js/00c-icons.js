@@ -120,6 +120,8 @@ function uiIcon(name, size, color){
 // 象限用：帶顏色（吃象限色，不靠外層 --qc）的 icon；size 預設 16（行內文尺寸）
 function quadIcon(q, size){
   if(!q) return '';
+  // 自訂象限沒有對應 SVG → 退回使用者選的 emoji 圖示
+  if(!QUAD_ICON[q.key] && q.icon) return `<span style="font-size:${size == null ? 14 : size}px;line-height:1">${q.icon}</span>`;
   return uiIcon(QUAD_ICON[q.key] || '', size == null ? 16 : size, q.color);
 }
 // 徽章 code → SVG 檔名。不能用 'badge-' + code 直拼：多數 BADGE_DEFS code 和交付的
