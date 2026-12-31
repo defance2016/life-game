@@ -54,6 +54,17 @@
     if (typeof applyI18n === 'function') applyI18n();
     if (typeof renderEventEditor === 'function') renderEventEditor();
   });
+  // 跨分頁同步：當主頁面修改或重置維度時，賽事編輯器切回來時自動重繪
+  window.addEventListener('storage', (e) => {
+    if (e.key && e.key.includes('profile')) {
+      if (typeof renderEventEditor === 'function') renderEventEditor();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && typeof renderEventEditor === 'function') {
+      renderEventEditor();
+    }
+  });
 </script>
 </body>
 </html>

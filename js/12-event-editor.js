@@ -474,6 +474,10 @@ function shareBaseUrl(){
 
 // ---- 編輯器頁渲染 ----
 function renderEventEditor(){
+  // 確保每次渲染前都同步最新的自訂維度配置
+  if (typeof rebuildDimIndex === 'function' && typeof getDimsSetting === 'function') {
+    try { rebuildDimIndex(getDimsSetting()); } catch(_){}
+  }
   const el = document.getElementById('eventEditorBox');
   if(!el) return;
   // 關掉編輯器（例如按返回）再次進來：沒有草稿物件就先建一份
