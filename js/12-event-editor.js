@@ -36,7 +36,10 @@ function challengeCustomNewDraft(){
 }
 // 草稿 ↔ 儲存欄位
 function challengeDraftToRaw(d, key){
-  // ... 其他代码
+  const type = String(d.type || 'countDays');
+  const target = Math.round(Number(d.target));
+  const days = Math.round(Number(d.days));
+  const name = String(d.name || '').trim().slice(0, 20);
   const raw = { key, ico: String(d.ico || '🎯').trim().slice(0, 4) || '🎯', name, type, target, days, dims: String(d.dims || '') };
   if(type === 'quadSubs') raw.quad = d.quad;
   if(type === 'habitDays') raw.habitId = d.habitId;
@@ -486,8 +489,8 @@ function renderEventEditor(){
   const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
   if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
   const habitOpts = habits.map(h => `<option value="${escapeHtml(String(h.id))}"${String(d.habitId) === String(h.id) ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');
-  const subOpts = QUADRANTS.map(q => `<optgroup label="${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}">` +
-    q.subs.map(s => `<option value="${s.key}"${d.subKey === s.key ? ' selected' : ''}>${escapeHtml(t('sub.' + s.key))}</option>`).join('') + '</optgroup>').join('');
+  const subOpts = QUADRANTS.map(q => `<optgroup label="${q.icon} ${escapeHtml(q.name)}">` +
+    q.subs.map(s => `<option value="${s.key}"${d.subKey === s.key ? ' selected' : ''}>${escapeHtml(s.name)}</option>`).join('') + '</optgroup>').join('');
   const moodOpts = [5,4,3,2,1].map(n => `<option value="${n}"${String(d.moodMin) === String(n) ? ' selected' : ''}>${n}${n >= 4 ? ' 😄' : n === 3 ? ' 😐' : ' 😢'} ${escapeHtml(t('challenge.moodStep.' + n))}</option>`).join('');
   const plans = [{ n:'7', label: t('challenge.planWeek') }, { n:'14', label: t('challenge.planTwoWeeks') }, { n:'30', label: t('challenge.planMonth') }];
   const trial = eventDraftTrial(d);
