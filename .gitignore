@@ -18,6 +18,11 @@ scripts/_test_*.py
 __pycache__/
 *.pyc
 docs/
+!docs/README.md
+!docs/INDEX.md
+!docs/EMOJI.md
+!docs/SVG-ICONS-PLAN.md
+!docs/THIRD-PARTY-NOTICES.md
 
 # 本機進度記錄（個人用，不入版控）
 PROGRESS.md
