@@ -150,6 +150,11 @@
   <img class="shot" src="./images/screenshots/today-mobile.png" alt="人生升級手冊今日頁截圖" loading="lazy">
   <p>更多截圖與說明見 <a href="./life-game.html">線上 App</a> 與 <a href="https://github.com/defance2016/life-game">GitHub 原始碼</a>。</p>
 </main>
-<script>setTimeout(function(){ location.replace('./life-game.html' + location.hash); }, 1500);</script>
+<script>
+  if (location.protocol === 'file:') {
+    document.body.insertAdjacentHTML('afterbegin', '<div style="color:red; font-weight:bold; text-align:center; padding:10px;">检测到直接双击打开文件，请使用本地服务器 (python3 -m http.server 8137) 以确保数据存储与 PWA 功能正常。</div>');
+  }
+  setTimeout(function(){ location.replace('./life-game.html' + location.hash); }, 1500);
+</script>
 </body>
 </html>
