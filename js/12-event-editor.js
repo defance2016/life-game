@@ -624,7 +624,10 @@ function renderEventEditor(){
       <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
       
       <label class="ev-field"><span>強制维度配置 (DIM1 码)</span>
-        <input type="text" placeholder="粘贴 DIM1- 分享码 (留空则不强制)" value="${escapeHtml(d.dims || '')}" oninput="eventDraftInput('dims', this.value)"></label>
+        <input type="text" placeholder="粘贴 DIM1- 分享码 (留空则不强制)" value="${escapeHtml(d.dims || '')}" 
+          oninput="eventDraftInput('dims', this.value); eventDimPreview(this.value)">
+        <div id="dimPreviewResult" style="font-size:12px; margin-top:4px; min-height:18px;"></div>
+      </label>
       <label class="ev-field"><span>${escapeHtml(t('challenge.themeLabel'))}</span>
         <select id="evThemeSel" onchange="eventDraftSelect('theme', this.value)">${themeOpts}</select></label>
       ${d.theme ? `<div class="ev-field"><span>${escapeHtml(t('challenge.periodLabel'))}</span>
