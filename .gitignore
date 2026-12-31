@@ -11,6 +11,9 @@ backup*/
 # 測試暫存
 .test/
 
+# 本機臨時測試腳本（下劃線開頭，不進版控）
+scripts/_test_*.py
+
 # Python 快取
 __pycache__/
 *.pyc
