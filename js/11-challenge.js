@@ -472,16 +472,38 @@ function challengeStart(key){
   return true;
 }
 // 賽事定義上的 dims（DIM1 碼）→ 寫進個人維度設定並立即重建索引。
-// 沒碼或解不開就 silently 略過（不擋開戰）；賽事結束不還原（使用者可在維度設定恢復預設）。
+// 沒碼或解不開就 silently 略過（不擋開戰）。
+// 生命週期：開戰前先把使用者自己的維度備份到 profile.dimsBackup，賽事結束/中止時還原，
+// 避免「開過一場賽，自己的維度就被永久改掉」。
 function challengeApplyForcedDims(def){
   if(!def || !def.dims) return false;
   if(typeof dimsDecode !== 'function') return false;
   const d = dimsDecode(def.dims);
   if(!d) return false;
   if(typeof saveDimsSetting !== 'function') return false;
+  challengeBackupDims();
   saveDimsSetting(d);
   if(typeof applyDimsSetting === 'function') applyDimsSetting();
   else if(typeof rebuildDimIndex === 'function') rebuildDimIndex(d);
+  return true;
+}
+// 備份使用者自己的維度（只在還沒有備份時備份：連續兩場強制維度賽事不能把「被改過的」當原值）
+function challengeBackupDims(){
+  const p = (typeof getProfile === 'function' ? getProfile() : db.get('profile', {}));
+  if(!p || p.dimsBackup) return;
+  p.dimsBackup = (p.dims && typeof p.dims === 'object') ? JSON.parse(JSON.stringify(p.dims)) : null;
+  db.set('profile', p);
+}
+// 還原被賽事改掉的維度；沒備份就什麼都不做
+function challengeRestoreDims(){
+  const p = (typeof getProfile === 'function' ? getProfile() : db.get('profile', {}));
+  if(!p || !Object.prototype.hasOwnProperty.call(p, 'dimsBackup')) return false;
+  if(p.dimsBackup) p.dims = p.dimsBackup;
+  else delete p.dims;
+  delete p.dimsBackup;
+  db.set('profile', p);
+  if(typeof applyDimsSetting === 'function') applyDimsSetting();
+  else if(typeof rebuildDimIndex === 'function') rebuildDimIndex(p.dims || {});
   return true;
 }
 
@@ -552,6 +574,8 @@ function challengeCustomPack(def){
   if(def.theme && CHALLENGE_THEME_MAP[def.theme]) d.th = def.theme;
   if(def.from) d.f = String(def.from);
   if(def.to) d.ti = String(def.to);
+  // 賽事強制維度（DIM1 碼）：同行者掃碼加入時一起帶走，不然「同一套維度一起玩」不成立
+  if(def.dims) d.dm = String(def.dims);
   return d;
 }
 // 碼上帶來的自訂定義 → 本機 custom def（xp/tier 依同一套公式推，不信任碼上的值）
@@ -579,6 +603,8 @@ function challengeCustomUnpack(p, key){
   if(p.th && CHALLENGE_THEME_MAP[p.th]) raw.theme = p.th;
   if(p.f && /^\d{2}-\d{2}$/.test(String(p.f))) raw.from = String(p.f);
   if(p.ti && /^\d{2}-\d{2}$/.test(String(p.ti))) raw.to = String(p.ti);
+  // —「賽事強制維度」跟著碼走：解不開的碼直接丟掉（不影響賽事本身）
+  if(p.dm && typeof dimsDecode === 'function' && dimsDecode(String(p.dm))) raw.dims = String(p.dm);
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
   raw.tier = challengeTierFromScore(score);
@@ -738,6 +764,8 @@ function challengeCollectDef(def){
   if(def.theme && CHALLENGE_THEME_MAP[def.theme]) raw.theme = def.theme;
   if(def.from && /^\d{2}-\d{2}$/.test(String(def.from))) raw.from = String(def.from);
   if(def.to && /^\d{2}-\d{2}$/.test(String(def.to))) raw.to = String(def.to);
+  // 賽事強制維度（DIM1 碼）：匯入收藏時也要保留
+  if(def.dims && typeof dimsDecode === 'function' && dimsDecode(String(def.dims))) raw.dims = String(def.dims);
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
   raw.tier = challengeTierFromScore(score);
@@ -809,6 +837,8 @@ function challengeJoinInvite(parsed){
     st.peers = peers.slice(-12);
   }
   saveChallengeStore(st);
+  // 同行者掃碼加入：賽事定義帶的強制維度也要一併套用
+  try { challengeApplyForcedDims(def); } catch(e){}
   return true;
 }
 function challengeAbort(){
@@ -816,6 +846,8 @@ function challengeAbort(){
   if(!st.active) return false;
   st.active = null;
   saveChallengeStore(st);
+  // 中止 = 賽事結束，把賽事強制改掉的維度還原
+  try { challengeRestoreDims(); } catch(e){}
   return true;
 }
 // 結算：回傳 { finished: bool, done: bool, rewardXP, badge }
@@ -824,7 +856,7 @@ function challengeSettle(){
   const a = st.active;
   if(!a) return { finished:false, done:false, rewardXP:0, badge:null };
   const def = challengeDef(a.defKey);
-  if(!def){ st.active = null; saveChallengeStore(st); return { finished:false, done:false, rewardXP:0, badge:null }; }
+  if(!def){ st.active = null; saveChallengeStore(st); try { challengeRestoreDims(); } catch(e){} return { finished:false, done:false, rewardXP:0, badge:null }; }
   const data = db.exportAll();
   // 快照時挑戰未完成，之後任何時候達標就算完成（不用等到期），否則到期就失敗
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), data);
@@ -841,6 +873,8 @@ function challengeSettle(){
   if(st.history.length > 30) st.history.length = 30;
   if(rewardXP) st.rewardXP = (st.rewardXP || 0) + rewardXP;
   saveChallengeStore(st);
+  // 結算完成/失敗都算賽事結束：還原賽事強制維度
+  try { challengeRestoreDims(); } catch(e){}
   if(pr.done && def.badge) db.unlockBadge(def.badge);
   return { finished:true, done:pr.done, rewardXP, badge: pr.done ? def.badge : null, defKey:a.defKey, name:a.name || '', startDate:a.startDate, endDate:a.endDate || today(), tier };
 }

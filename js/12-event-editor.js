@@ -323,6 +323,8 @@ function challengeEventUnpack(code){
   if(def.theme) out.theme = def.theme;
   if(def.from) out.from = def.from;
   if(def.to) out.to = def.to;
+  // 賽事強制維度（DIM1 碼）：匯入也要帶走，不然進來後賽事自帶的維度消失
+  if(def.dims) out.dims = def.dims;
   return out;
 }
 // 從一段文字抽出賽事定義：

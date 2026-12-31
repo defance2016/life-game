@@ -154,12 +154,59 @@ function copyDimsCode(){
     log(t('dims.codeCopied'));
   } catch(_){ log(code); }
 }
+// 目前維度是否來自「賽事強制維度」：有的話在設定頁上方給一條提示，
+// 否則使用者會以為自己的維度莫名被改
+function dimsForcedBannerHtml(){
+  try {
+    const a = (typeof challengeActive === 'function') ? challengeActive() : null;
+    if(!a) return '';
+    const def = (typeof challengeDef === 'function') ? challengeDef(a.defKey) : null;
+    if(!def || !def.dims) return '';
+    const nm = (typeof challengeDisplayName === 'function') ? challengeDisplayName(def) : '';
+    return `<div class="dim-forced-banner">${escapeHtml(t('dims.forcedByEvent', { name: nm }))}</div>`;
+  } catch(e){ return ''; }
+}
+
 function importDimsCode(val){
   const d = dimsDecode(val);
   if(!d) return log(t('dims.codeInvalid'));
+  // 自訂 key 撞到既有 key（自行在別處新建的同名 key）就丟掉那筆，避免默默覆蓋現有維度
+  const builtinSub = new Set();
+  const builtinQuad = new Set();
+  DEFAULT_QUADRANTS.forEach(q => { builtinQuad.add(q.key); q.subs.forEach(s => builtinSub.add(s.key)); });
+  const cur = getDimsSetting();
+  const curQuadKeys = new Set(cur.quads.map(q => q && q.key).filter(Boolean));
+  const curSubKeys = new Set();
+  cur.quads.forEach(q => { (q.subs || []).forEach(s => s && s.key && curSubKeys.add(s.key)); });
+  const seenQuad = new Set();
+  let conflicts = 0;
+  d.quads = (d.quads || []).filter(q => {
+    if(!q || !q.key) return false;
+    // 內建象限或本次重複 key 不允許覆蓋
+    if(builtinQuad.has(q.key) || seenQuad.has(q.key)){ conflicts++; return false; }
+    seenQuad.add(q.key);
+    return true;
+  });
+  const seenSub = new Set();
+  d.quads.forEach(q => {
+    q.subs = (q.subs || []).filter(s => {
+      if(!s || !s.key) return false;
+      if(builtinSub.has(s.key) || seenSub.has(s.key)){ conflicts++; return false; }
+      seenSub.add(s.key);
+      return true;
+    });
+  });
+  if(Array.isArray(d.extraSubs)){
+    d.extraSubs = d.extraSubs.filter(e => {
+      if(!e || !e.key) return false;
+      if(builtinSub.has(e.key) || seenSub.has(e.key) || !(builtinQuad.has(e.quad))){ conflicts++; return false; }
+      seenSub.add(e.key);
+      return true;
+    });
+  }
   saveDimsSetting(d);
   applyDimsSetting();
-  log(t('dims.imported'));
+  log(t(conflicts ? 'dims.importedConflicts' : 'dims.imported', { n: conflicts }));
 }
 
 // ---- UI ----
@@ -193,6 +240,7 @@ function renderDimsSettings(){
   }).join('');
 
   el.innerHTML = `
+    ${dimsForcedBannerHtml()}
     <div class="dims-desc">${escapeHtml(t('dims.desc'))}</div>
     ${rows}
     <div class="dim-add-quad">

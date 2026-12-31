@@ -127,6 +127,8 @@ const ZH = {
         'dims.codeEmpty': '目前是預設維度，沒有可分享的設定',
         'dims.codeCopied': '分享碼已複製',
         'dims.codeInvalid': '分享碼無效（需以 DIM1- 開頭）', 'dims.imported': '已匯入維度設定',
+        'dims.importedConflicts': '已匯入維度設定（略過 {n} 個衝突項目）',
+        'dims.forcedByEvent': '當前維度由賽事「{name}」強制指定，賽事結束後會還原你的設定',
         'dims.previewOk': 'DIM1 可解析：', 'dims.previewDisabled': '停用 {n}', 'dims.previewRenamed': '改名 {n}',
         'dims.previewQuads': '新增象限 {n}', 'dims.previewSubs': '新增子維度 {n}',
         'guide.title': '🌱 快速開始', 'guide.close': '關閉',

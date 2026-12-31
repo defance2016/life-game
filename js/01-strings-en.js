@@ -117,6 +117,8 @@ const EN = {
         'dims.codeEmpty': 'Using default dimensions — nothing to share',
         'dims.codeCopied': 'Share code copied',
         'dims.codeInvalid': 'Invalid share code (must start with DIM1-)', 'dims.imported': 'Dimension settings imported',
+        'dims.importedConflicts': 'Dimension settings imported ({n} conflicts skipped)',
+        'dims.forcedByEvent': 'Current dimensions are enforced by event "{name}" — your settings return when it ends',
         'dims.previewOk': 'DIM1 parsed: ', 'dims.previewDisabled': '{n} disabled', 'dims.previewRenamed': '{n} renamed',
         'dims.previewQuads': '{n} new quadrants', 'dims.previewSubs': '{n} new sub-dimensions',
         'guide.title': '🌱 Quick Start', 'guide.close': 'Close',

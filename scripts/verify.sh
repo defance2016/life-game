@@ -1,6 +1,7 @@
 #!/bin/sh
 # 專案驗證總入口：AGENTS.md 列出的檢查全部跑一遍，任一項失敗即回傳非 0。
-# 用法：sh scripts/verify.sh
+# 用法：sh scripts/verify.sh [--browser]
+#   --browser：額外跑瀏覽器實測（需 Playwright 與已起的 http.server 8137）
 cd "$(dirname "$0")/.." || exit 1
 
 fail=0
@@ -22,6 +23,11 @@ run "跨檔前向引用" node scripts/check-forward.mjs
 run "Service Worker 快取" node scripts/check-sw-cache.mjs
 run "manifest 可安裝性" python3 scripts/check-manifest.py
 run "docs/INDEX.md 索引同步" node scripts/gen-index.mjs --check
+
+if [ "$1" = "--browser" ]; then
+  run "瀏覽器實測 smoke_test" python3 scripts/smoke_test.py
+  run "賽事閉環 event-flow-test" python3 scripts/event-flow-test.py
+fi
 
 # 拼接後再檢查一次，最接近瀏覽器實際的「共用全域作用域」行為。
 tmp="${TMPDIR:-/tmp}/life-game-joined.js"

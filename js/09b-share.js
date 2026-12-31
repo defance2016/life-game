@@ -625,6 +625,7 @@ function wrapText(g, text, x, y, maxW, lineH, maxLines, measureOnly){
 // 取四象限當前分數算平衡指數，再挑最弱的象限。
 function shareTagline(){
   if(typeof currentScores === 'undefined') return t('share.text');
+  if(!DIM_ORDER.length) return t('share.text');
   const vals = {};
   DIM_ORDER.forEach(k => { vals[k] = currentScores[k] || 0; });
   const bi = (typeof balanceIndex === 'function') ? balanceIndex(vals) : 0;
