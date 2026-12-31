@@ -6,8 +6,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)](LICENSE)
 
 > **Try it now → [defance2016.github.io/life-game](https://defance2016.github.io/life-game/)** (add to home screen on mobile; works offline after install)
->
-> 繁體中文說明請見 [README.md](README.md)。
+
+<p align="center">
+  🌐 <a href="README.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <b>English</b>
+</p>
 
 > Turn self-improvement into a quantified, iterative game with a four-quadrant radar chart.
 > The four-quadrant concept is inspired by **Dan Koe's HUMAN 3.0** (this is an independent implementation, not an official product).
@@ -27,7 +29,7 @@ home screen as a mobile app.
 | Where data lives | **Only in your own browser**, no upload, no account | Cloud + sign-up, data on someone else's server |
 | Offline | **Fully offline after adding to home screen** (Service Worker pre-caches everything) | Most need a network |
 | Install | **No install**, one URL and you're in | Download an app |
-| Cost | **Free, open-source MIT**, self-hostable | Subscription, paywalled features |
+| Cost | **Software is free, open-source MIT**, self-hostable (ready-made templates & custom services are sold separately; the free tool always works on its own) | Subscription, paywalled features |
 | Complexity | **Zero build, zero dependency**, ~10k lines of readable vanilla JS | Black box |
 | Backup | One-click JSON export, take it with you | Account-locked or limited export |
 | Shareable | **One-click share image (with QR)**, friends scan to open | Usually just a link |
@@ -73,6 +75,18 @@ home screen as a mobile app.
 | **Desktop** | Settings page → "Add to Home Screen / Install App" button |
 
 After installing it **works offline** (the Service Worker pre-caches all pages and scripts).
+
+---
+
+## 🎁 Free sample: a ready-made dimension template
+
+If you don't want to tune dimensions from scratch, import this sample with a **DIM1 share code**:
+
+`DIM1-JTdCJTIyZCUyMiUzQSU1QiUyMm1pbmRMZWFybiUyMiUyQyUyMm1pbmRGb2N1cyUyMiUyQyUyMm1pbmRFbW90aW9uJTIyJTVEJTJDJTIyciUyMiUzQSU3QiU3RCUyQyUyMnElMjIlM0ElNUIlN0IlMjJrZXklMjIlM0ElMjJjX3FfcmVhZGluZyUyMiUyQyUyMm5hbWUlMjIlM0ElMjIlRTYlQjclQjElRTUlQkElQTYlRTglQkUlOTMlRTUlODUlQTUlMjIlMkMlMjJpY29uJTIyJTNBJTIyJUYwJTlGJUE3JUEwJTIyJTJDJTIyY29sb3IlMjIlM0ElMjIlMjMzYjgyZjYlMjIlMkMlMjJzdWJzJTIyJTNBJTVCJTdCJTIya2V5JTIyJTNBJTIycmVhZF9kZWVwJTIyJTJDJTIybmFtZSUyMiUzQSUyMiVFNiVCNyVCMSVFNSVCQSVBNiVFOSU5OCU4NSVFOCVBRiVCQiUyMiU3RCUyQyU3QiUyMmtleSUyMiUzQSUyMnJlYWRfbm90ZSUyMiUyQyUyMm5hbWUlMjIlM0ElMjIlRTclQkIlOTMlRTYlOUUlODQlRTUlOEMlOTYlRTclQUMlOTQlRTglQUUlQjAlMjIlN0QlMkMlN0IlMjJrZXklMjIlM0ElMjJyZWFkX3RoaW5rJTIyJTJDJTIybmFtZSUyMiUzQSUyMiVFNyVCMyVCQiVFNyVCQiU5RiVFNiU4MCVBNyVFNiU4MCU5RCVFOCU4MCU4MyUyMiU3RCU1RCU3RCU1RCU3RA==`
+
+1. Open the app. On the **Today** tab, find the **My Profile** card and click **Expand ▾**.
+2. Scroll down to **Dimension settings**, paste the code into the *Paste DIM1- share code* box → click **Import**.
+3. Refresh the page — the new quadrant and sub-dimensions appear.
 
 ---
 

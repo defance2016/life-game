@@ -8,8 +8,10 @@
 > **線上直接用 → [defance2016.github.io/life-game](https://defance2016.github.io/life-game/)**（手機可「加到主畫面」，安裝後離線可用）
 >
 > 有問題或想交流 → [Discussions](https://github.com/defance2016/life-game/discussions) · [Issues](https://github.com/defance2016/life-game/issues)
->
-> 🌐 **English README → [README.en.md](README.en.md)**
+
+<p align="center">
+  🌐 <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.en.md">English</a>
+</p>
 
 > 以四象限雷達把「自我提升」變成一場可量化、可迭代的遊戲。
 > 四象限概念靈感來自 **Dan Koe 的 HUMAN 3.0**（此專案為獨立實作，非其官方產品）。
@@ -28,7 +30,7 @@
 | 資料放哪 | **只在你自己的瀏覽器**，不上傳、不要帳號 | 上雲、要註冊，資料在別人伺服器 |
 | 能不能離線 | **加到主畫面後完全離線可用**（Service Worker 預快取全部） | 多數要連網 |
 | 要不要安裝 | **免安裝**，一個網址即用 | 要下載 App |
-| 要不要付費 | **完全免費、開源 MIT**，可自己架站 | 訂閱制，進階功能鎖在付費牆 |
+| 要不要付費 | **軟體完全免費、開源 MIT**，可自己架站（現成模板與客製服務另售，不影響自行使用） | 訂閱制，進階功能鎖在付費牆 |
 | 程式多複雜 | **零 build、零依賴**，一萬多行純前端，看得懂、改得動 | 黑盒 |
 | 換手機／備份 | 一鍵匯出 JSON，自己帶著走 | 綁帳號，或匯出受限 |
 | 能曬嗎 | **一鍵生成分享圖卡（含 QR）**，朋友掃碼就能開 | 分享通常只是一個連結 |
@@ -149,6 +151,18 @@
 | 💼 **志業 Vocation**（#f97316） | 專業技能、價值 / 產出、財務健康 |
 
 > **象限分 = 該象限 3 個子維度的平均（四捨五入）**，雷達圖、趨勢、洞察都以它為準。
+
+---
+
+## 🎁 免費試用：一套現成維度模板
+
+不想從零調維度，可以直接匯入這套範例（**DIM1 分享碼**，貼上即用）：
+
+`DIM1-JTdCJTIyZCUyMiUzQSU1QiUyMm1pbmRMZWFybiUyMiUyQyUyMm1pbmRGb2N1cyUyMiUyQyUyMm1pbmRFbW90aW9uJTIyJTVEJTJDJTIyciUyMiUzQSU3QiU3RCUyQyUyMnElMjIlM0ElNUIlN0IlMjJrZXklMjIlM0ElMjJjX3FfcmVhZGluZyUyMiUyQyUyMm5hbWUlMjIlM0ElMjIlRTYlQjclQjElRTUlQkElQTYlRTglQkUlOTMlRTUlODUlQTUlMjIlMkMlMjJpY29uJTIyJTNBJTIyJUYwJTlGJUE3JUEwJTIyJTJDJTIyY29sb3IlMjIlM0ElMjIlMjMzYjgyZjYlMjIlMkMlMjJzdWJzJTIyJTNBJTVCJTdCJTIya2V5JTIyJTNBJTIycmVhZF9kZWVwJTIyJTJDJTIybmFtZSUyMiUzQSUyMiVFNiVCNyVCMSVFNSVCQSVBNiVFOSU5OCU4NSVFOCVBRiVCQiUyMiU3RCUyQyU3QiUyMmtleSUyMiUzQSUyMnJlYWRfbm90ZSUyMiUyQyUyMm5hbWUlMjIlM0ElMjIlRTclQkIlOTMlRTYlOUUlODQlRTUlOEMlOTYlRTclQUMlOTQlRTglQUUlQjAlMjIlN0QlMkMlN0IlMjJrZXklMjIlM0ElMjJyZWFkX3RoaW5rJTIyJTJDJTIybmFtZSUyMiUzQSUyMiVFNyVCMyVCQiVFNyVCQiU5RiVFNiU4MCVBNyVFNiU4MCU5RCVFOCU4MCU4MyUyMiU3RCU1RCU3RCU1RCU3RA==`
+
+1. 打開 App，在「今日」分頁找到 **我的資料** 卡片，點右上「展開 ▾」。
+2. 往下找到 **維度設定** 區塊，把上面這串碼貼進「貼上 DIM1- 分享碼」的輸入框 → 點「匯入」。
+3. 重新整理頁面即生效（會多出「深度輸入」象限與三個子維度）。
 
 ---
 
