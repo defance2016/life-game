@@ -49,5 +49,11 @@
 <script src="js/11-challenge.js" defer></script>
 <script src="js/13-preview.js" defer></script>
 <script src="js/12-event-editor.js" defer></script>
+<script>
+  window.addEventListener('load', () => {
+    if (typeof applyI18n === 'function') applyI18n();
+    if (typeof renderEventEditor === 'function') renderEventEditor();
+  });
+</script>
 </body>
 </html>

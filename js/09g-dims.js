@@ -28,6 +28,7 @@ function applyDimsSetting(){
   try { currentScores = quadrantScores(currentSubs); } catch(_){ }
   try { renderDimsSettings(); } catch(_){ }
   try { renderScoreCards(); } catch(_){ }
+  try { renderEventEditor(); } catch(_){ } // 刷新賽事編輯器（如果存在）
   try { renderQuadrants(); renderRadar(); renderHeatmap(); renderTagGroups(); renderBalanceRings(); renderInsight(); } catch(_){ }
   try { renderHabitList(); renderHabits(); renderIssueQuads(); } catch(_){ }
 }
