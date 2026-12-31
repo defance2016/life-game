@@ -105,8 +105,12 @@ function submitCustomChallenge(){
   saveChallengeStore(st);
   challengeEditor = null;
   renderEventEditor();
+  // 按鈕叫「建立並開戰」：存好就試著立即開戰（已有進行中賽事時 challengeStart 會回 false，
+  // 那就只存不開，訊息分開講才不會讓人以為已經開打）。
+  let started = false;
+  try { started = challengeStart(key); } catch(e){ started = false; }
   try { renderChallenge(); } catch(e){}
-  eventLog(t('challenge.customSaved'));
+  eventLog(t(started ? 'challenge.customStarted' : 'challenge.customSaved'));
 }
 // 編輯既有自訂賽事：key 不變，active 上的 defKey 仍然指得到（進行中時改條件會重算進度，這是預期行為）
 function saveEventEditorEdit(){
@@ -247,6 +251,27 @@ function eventDraftInput(field, value, showValue){
   }
   // 預覽草稿時，改名字/圖示/目標/天數/主題等也要順手重繪預覽圖（不然要手按重繪）
   if(eventPreview.pick === 'draft') eventPreviewDraw();
+}
+// DIM1 強制維度碼：貼上/修改時即時顯示解析結果（停用幾個、改名幾個、新增幾個象限）
+// 碼格式與維度設定頁共用（dimsDecode），無效碼只給提示不擋存檔
+function eventDimPreview(val){
+  const el = document.getElementById('dimPreviewResult');
+  if(!el) return;
+  const raw = String(val || '').trim();
+  if(!raw){ el.textContent = ''; return; }
+  const d = dimsDecode(raw);
+  if(!d){ el.style.color = '#b91c1c'; el.textContent = t('dims.codeInvalid'); return; }
+  const nQ = Array.isArray(d.quads) ? d.quads.length : 0;
+  const nR = d.rename ? Object.keys(d.rename).length : 0;
+  const nX = Array.isArray(d.extraSubs) ? d.extraSubs.length : 0;
+  const parts = [
+    t('dims.previewDisabled', { n: d.disabled.length }),
+    t('dims.previewRenamed', { n: nR }),
+    t('dims.previewQuads', { n: nQ }),
+  ];
+  if(nX) parts.push(t('dims.previewSubs', { n: nX }));
+  el.style.color = '#047857';
+  el.textContent = t('dims.previewOk') + ' ' + parts.join(' · ');
 }
 // 下拉欄位變了：更新草稿、要換顯示的欄位就重繪，但保留輸入值（草稿就是值）
 function eventDraftSelect(field, value){

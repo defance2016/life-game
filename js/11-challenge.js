@@ -467,6 +467,21 @@ function challengeStart(key){
     level: prog.level.lv,
   };
   saveChallengeStore(st);
+  // 賽事強制維度（DIM1 碼）：開戰當下才套用，讓賽事自帶的象限／子維度真的能玩
+  try { challengeApplyForcedDims(def); } catch(e){}
+  return true;
+}
+// 賽事定義上的 dims（DIM1 碼）→ 寫進個人維度設定並立即重建索引。
+// 沒碼或解不開就 silently 略過（不擋開戰）；賽事結束不還原（使用者可在維度設定恢復預設）。
+function challengeApplyForcedDims(def){
+  if(!def || !def.dims) return false;
+  if(typeof dimsDecode !== 'function') return false;
+  const d = dimsDecode(def.dims);
+  if(!d) return false;
+  if(typeof saveDimsSetting !== 'function') return false;
+  saveDimsSetting(d);
+  if(typeof applyDimsSetting === 'function') applyDimsSetting();
+  else if(typeof rebuildDimIndex === 'function') rebuildDimIndex(d);
   return true;
 }
 

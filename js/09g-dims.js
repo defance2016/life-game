@@ -4,7 +4,7 @@
 
 // profile.dims 正規化：回傳 { disabled:[], rename:{}, quads:[] }（缺欄位補齊）
 function getDimsSetting(){
-  const p = getProfile ? getProfile() : db.get('profile', {});
+  const p = (typeof getProfile === 'function' ? getProfile() : db.get('profile', {}));
   const d = (p && p.dims && typeof p.dims === 'object') ? p.dims : {};
   const out = {
     disabled: Array.isArray(d.disabled) ? d.disabled : [],
@@ -15,7 +15,7 @@ function getDimsSetting(){
   return out;
 }
 function saveDimsSetting(dims){
-  const p = getProfile ? getProfile() : db.get('profile', {});
+  const p = (typeof getProfile === 'function' ? getProfile() : db.get('profile', {}));
   p.dims = dims;
   db.set('profile', p);
 }
@@ -111,7 +111,7 @@ function removeDimCustom(quadKey, subKey){
   log(t('dims.removed'));
 }
 function resetDimsSetting(){
-  const p = getProfile ? getProfile() : db.get('profile', {});
+  const p = (typeof getProfile === 'function' ? getProfile() : db.get('profile', {}));
   delete p.dims;
   db.set('profile', p);
   applyDimsSetting();
