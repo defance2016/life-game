@@ -284,15 +284,18 @@ function shareMonthly(){
   g.fillText(t('monthly.worstSub'), pad + 56, y);
   g.fillStyle = m.worstSub ? m.worstSub.q.color : muted; g.font = 'bold 28px system-ui, sans-serif';
   g.textAlign = 'right'; g.fillText(subTxt(m.worstSub, -1), W - pad - 56, y); g.textAlign = 'left';
-  // 四象限分數 + 目前象限
+  // 四象限分數 + 目前象限（依實際象限數分欄，自訂維度增減不會跑出畫布）
   y += 72;
-  const gw = (W - pad*2 - 112) / 4;
+  const nQ = Math.max(1, QUADRANTS.length);
+  const gw = (W - pad*2 - 112) / Math.min(nQ, 4);
   QUADRANTS.forEach((q, i) => {
-    const x = pad + 56 + i * gw;
+    const col = i % 4, row = Math.floor(i / 4);
+    const x = pad + 56 + col * gw;
+    const ry = y + row * 110;
     g.fillStyle = q.color; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center';
-    g.fillText(String(curVals[q.key]), x + gw/2, y + 20);
+    g.fillText(String(curVals[q.key]), x + gw/2, ry + 20);
     g.fillStyle = muted; g.font = '24px system-ui, -apple-system, "PingFang TC", sans-serif';
-    g.fillText(q.icon + ' ' + q.short, x + gw/2, y + 58);
+    g.fillText(q.icon + ' ' + q.short, x + gw/2, ry + 58);
   });
   g.textAlign = 'left';
   g.fillStyle = muted; g.font = '24px system-ui, sans-serif'; g.textAlign = 'center';
@@ -404,13 +407,15 @@ function shareYearly(){
   g.textAlign = 'right'; g.fillText(subTxt(y.worstSub), W - pad - 56, yy); g.textAlign = 'left';
   yy += 72;
   const curVals = y.last ? y.last.scores : currentScores;
-  const gw = (W - pad*2 - 112) / 4;
+  const gw = (W - pad*2 - 112) / Math.min(Math.max(1, QUADRANTS.length), 4);
   QUADRANTS.forEach((q, i) => {
-    const x = pad + 56 + i * gw;
+    const col = i % 4, row = Math.floor(i / 4);
+    const x = pad + 56 + col * gw;
+    const ry = yy + row * 110;
     g.fillStyle = q.color; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center';
-    g.fillText(String(curVals[q.key]), x + gw/2, yy + 20);
+    g.fillText(String(curVals[q.key]), x + gw/2, ry + 20);
     g.fillStyle = muted; g.font = '24px system-ui, -apple-system, "PingFang TC", sans-serif';
-    g.fillText(q.icon + ' ' + q.short, x + gw/2, yy + 58);
+    g.fillText(q.icon + ' ' + q.short, x + gw/2, ry + 58);
   });
   g.textAlign = 'center';
   g.fillStyle = muted; g.font = '24px system-ui, sans-serif';

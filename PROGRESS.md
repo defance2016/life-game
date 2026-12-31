@@ -28,3 +28,9 @@
 - 2026-12-29 23:10 | 结束 | 售鏟子樣本：30 天早起挑戰示範包 | 新建 docs/samples/30-day-early-rise.md：3 個 EV1 碼（30天早起挑戰 countDays 30/30、連續7天早起 streakInRange 7/30、21天早起起步 countDays 21/21）均用 App 邏輯回測可解；附 4 段文案、分享圖建議、定價。verify.sh 全绿。未 commit（docs/samples/ 新目錄）。
 - 2026-12-30 22:30 | 开始 | 维度独立化第 1-3 步（feat/custom-dims） | 1) QUADRANTS/SUB_INDEX/QUAD_INDEX/DIM_ORDER 改成 rebuildDimIndex() 可运行期重建（就地重填保 ident）；2) profile.dims（停用/改名/新增子维度+象限）+ js/09g-dims.js「维度设定」UI；3) DIM1 分享码（base64，沿用 EV1 套路）。
 - 2026-12-30 23:43 | 结束 | 维度独立化第 1-3 步 | 03-model.js 加 extraSubs 支持；life-game.html 加维度设置区 + 09g-dims.js script；life-sw CORE 加 09g；zh/en 补全 dims.*/heat.titleN 文案；10-app boot 接 rebuildDimIndex+renderDimsSettings；styles.css 加维度设置样式。顺带把写死的 4 象限改动态：06-today renderInsight avg、09b-share 雷达轴/分享卡 2xN 列与 tagline、00c-icons quadIcon 支持自定义 emoji、05-charts 分数卡动态渲染（renderScoreCards）+ dimColor() 取代静态 DIM_COLORS、08b/04 文案去数字。verify.sh 全绿、smoke_test 18/18、Playwright 实测停用/改名/新增/分享码 round-trip/reload 保留/分享图 5 象限无报错。CACHE v2.91。未 commit。
+- 2026-12-31 09:30 | 开始 | docs/ 移出版控与事件编辑器修复 | 将 docs 目录移出版本控制，并将事件编辑器的同步问题合并至 main。
+- 2026-12-31 09:45 | 结束 | docs/ 移出版控与事件编辑器修复 | 已提交，并通过 verify.sh 校验。
+- 2026-12-31 11:00 | 开始 | 修月/年分享图维度增多的溢出 | 月度/年度分享图象限格宽被硬编码 /4，自订维度增多会溢出画布。
+- 2026-12-31 11:20 | 结束 | 修月/年分享图维度增多的溢出 | 改为 rm 依 QUADRANTS.length 分栏并自动换行，升 CACHE v2.93，verify 全绿。
+- 2026-12-31 11:40 | 开始 | 分享图象限换行行距加大 | 月度/年度分享图象限换行行高 86 → 110，上下行更分明。
+- 2026-12-31 11:50 | 结束 | 分享图象限换行行距加大 | 已改并升 CACHE v2.94，verify 全绿。
