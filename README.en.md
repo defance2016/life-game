@@ -6,8 +6,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)](LICENSE)
 
 > **Try it now → [defance2016.github.io/life-game](https://defance2016.github.io/life-game/)** (add to home screen on mobile; works offline after install)
->
-> 繁體中文說明請見 [README.md](README.md)。
+
+<p align="center">
+  🌐 <a href="README.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <b>English</b>
+</p>
 
 > Turn self-improvement into a quantified, iterative game with a four-quadrant radar chart.
 > The four-quadrant concept is inspired by **Dan Koe's HUMAN 3.0** (this is an independent implementation, not an official product).

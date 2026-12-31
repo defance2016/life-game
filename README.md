@@ -8,8 +8,10 @@
 > **線上直接用 → [defance2016.github.io/life-game](https://defance2016.github.io/life-game/)**（手機可「加到主畫面」，安裝後離線可用）
 >
 > 有問題或想交流 → [Discussions](https://github.com/defance2016/life-game/discussions) · [Issues](https://github.com/defance2016/life-game/issues)
->
-> 🌐 **English README → [README.en.md](README.en.md)**
+
+<p align="center">
+  🌐 <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.en.md">English</a>
+</p>
 
 > 以四象限雷達把「自我提升」變成一場可量化、可迭代的遊戲。
 > 四象限概念靈感來自 **Dan Koe 的 HUMAN 3.0**（此專案為獨立實作，非其官方產品）。
