@@ -15,3 +15,6 @@ backup*/
 __pycache__/
 *.pyc
 docs/
+
+# 本機進度記錄（個人用，不入版控）
+PROGRESS.md
