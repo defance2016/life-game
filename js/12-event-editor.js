@@ -32,15 +32,12 @@ function challengeEditorDraft(){
 }
 // 編輯器草稿：與自訂挑戰同一份欄位，多 moodMin / subKey
 function challengeCustomNewDraft(){
-  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'', subKey:'', moodMin:'3', theme:'', from:'', to:'', fromM:'', fromD:'', toM:'', toD:'' };
+  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'', subKey:'', moodMin:'3', theme:'', from:'', to:'', fromM:'', fromD:'', toM:'', toD:'', dims:'' };
 }
-// 草稿 ↔ 儲存欄位：只在該類型有需要時寫入對應欄位（避免舊版欄位污染）
+// 草稿 ↔ 儲存欄位
 function challengeDraftToRaw(d, key){
-  const type = String(d.type || 'countDays');
-  const target = Math.round(Number(d.target));
-  const days = Math.round(Number(d.days));
-  const name = String(d.name || '').trim().slice(0, 20);
-  const raw = { key, ico: String(d.ico || '🎯').trim().slice(0, 4) || '🎯', name, type, target, days };
+  // ... 其他代码
+  const raw = { key, ico: String(d.ico || '🎯').trim().slice(0, 4) || '🎯', name, type, target, days, dims: String(d.dims || '') };
   if(type === 'quadSubs') raw.quad = d.quad;
   if(type === 'habitDays') raw.habitId = d.habitId;
   if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0){
@@ -625,6 +622,9 @@ function renderEventEditor(){
         <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customDays'))}</span><input type="number" min="0" max="365" value="${escapeHtml(String(d.days))}" oninput="eventDraftInput('days', this.value, true)"></label>
       </div>
       <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
+      
+      <label class="ev-field"><span>強制维度配置 (DIM1 码)</span>
+        <input type="text" placeholder="粘贴 DIM1- 分享码 (留空则不强制)" value="${escapeHtml(d.dims || '')}" oninput="eventDraftInput('dims', this.value)"></label>
       <label class="ev-field"><span>${escapeHtml(t('challenge.themeLabel'))}</span>
         <select id="evThemeSel" onchange="eventDraftSelect('theme', this.value)">${themeOpts}</select></label>
       ${d.theme ? `<div class="ev-field"><span>${escapeHtml(t('challenge.periodLabel'))}</span>
