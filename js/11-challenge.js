@@ -448,6 +448,9 @@ function challengeStart(key){
   const st = challengeStore();
   if(st.active) return false;
   if(challengeDoneInPeriod(key, today())) return false;
+  // 同場名單是「這一場」的資料：上一場結束或舊資料殘留的 peers 不能帶進新場
+  // （否則新開賽事會冒出陌生「隊友」）
+  st.peers = [];
   const start = today();
   const prog = computeProgress();
   st.active = {
@@ -809,6 +812,8 @@ function challengeJoinInvite(parsed){
   }
   if(!def) return false;
   if(challengeDoneInPeriod(parsed.defKey, today())) return false;
+  // 加入新場：先清掉上一場殘留的同場名單（不然會冒出不相干的「隊友」）
+  st.peers = [];
   const start = parsed.startDate || today();
   const end = parsed.endDate || (def.days > 0 ? challengeAddDays(start, def.days - 1) : null);
   const prog = computeProgress();
@@ -845,6 +850,8 @@ function challengeAbort(){
   const st = challengeStore();
   if(!st.active) return false;
   st.active = null;
+  // 賽事結束 → 同場名單一併清掉（peers 屬於這一場，不是持久資料）
+  st.peers = [];
   saveChallengeStore(st);
   // 中止 = 賽事結束，把賽事強制改掉的維度還原
   try { challengeRestoreDims(); } catch(e){}
@@ -856,7 +863,7 @@ function challengeSettle(){
   const a = st.active;
   if(!a) return { finished:false, done:false, rewardXP:0, badge:null };
   const def = challengeDef(a.defKey);
-  if(!def){ st.active = null; saveChallengeStore(st); try { challengeRestoreDims(); } catch(e){} return { finished:false, done:false, rewardXP:0, badge:null }; }
+  if(!def){ st.active = null; st.peers = []; saveChallengeStore(st); try { challengeRestoreDims(); } catch(e){} return { finished:false, done:false, rewardXP:0, badge:null }; }
   const data = db.exportAll();
   // 快照時挑戰未完成，之後任何時候達標就算完成（不用等到期），否則到期就失敗
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), data);
@@ -865,6 +872,8 @@ function challengeSettle(){
   const rewardXP = pr.done ? (def.xp || 0) : 0;
   const tier = challengeTier(def);
   st.active = null;
+  // 賽事結束 → 同場名單一併清掉
+  st.peers = [];
   st.history.unshift({
     defKey: a.defKey, name: a.name || '', startDate: a.startDate, endDate: a.endDate || today(),
     result: pr.done ? 'done' : 'failed', rewardXP, tier,
