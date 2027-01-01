@@ -14,7 +14,7 @@
 > Turn self-improvement into a quantified, iterative game with a four-quadrant radar chart.
 > The four-quadrant concept is inspired by **Dan Koe's HUMAN 3.0** (this is an independent implementation, not an official product).
 >
-> **Current version: v2.99** (stable v1 is tagged `v1.0-stable`)
+> **Current version: v2.100** (stable v1 is tagged `v1.0-stable`)
 
 A **pure front-end, zero-build, zero-dependency** web app: all your data stays in your
 browser (LocalStorage). No sign-up, no upload, works offline, and can be installed to your

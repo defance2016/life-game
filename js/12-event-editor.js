@@ -169,6 +169,11 @@ function openEventEditor(from){
   renderEventEditor();
 }
 function closeEventEditor(){
+  // 離開編輯器時把索引還原成使用者自己的維度：編輯時為了讓下拉選得到
+  // 自訂子維度，可能臨時套過草稿的 DIM1 強制維度（見 renderEventEditor）
+  try {
+    if (typeof rebuildDimIndex === 'function' && typeof getDimsSetting === 'function') rebuildDimIndex(getDimsSetting());
+  } catch(_){}
   const back = (challengeEditorDraft().from) || 'settings';
   if(typeof switchTab !== 'function'){ location.href = 'life-game.html'; return; }
   switchTab(back === 'events' ? 'settings' : back);
@@ -275,6 +280,15 @@ function eventDimPreview(val){
   if(nX) parts.push(t('dims.previewSubs', { n: nX }));
   el.style.color = '#047857';
   el.textContent = t('dims.previewOk') + ' ' + parts.join(' · ');
+  // 碼真的變了（或第一次變得可解析）→ 重繪一次，讓象限／子維度下拉換成這套維度。
+  // 不然貼完碼下拉還是舊的，自訂子維度根本選不到。重繪會失焦，把焦點放回輸入框。
+  const sig = d.disabled.join(',') + '|' + Object.keys(d.rename).join(',') + '|' + nQ + '|' + nX;
+  if(eventDimPreview._sig !== sig){
+    eventDimPreview._sig = sig;
+    renderEventEditor();
+    const inp = document.querySelector('.ev-form input[oninput*="eventDimPreview"]');
+    if(inp){ try { inp.focus(); inp.selectionStart = inp.selectionEnd = inp.value.length; } catch(_){} }
+  }
 }
 // 下拉欄位變了：更新草稿、要換顯示的欄位就重繪，但保留輸入值（草稿就是值）
 function eventDraftSelect(field, value){
@@ -506,16 +520,21 @@ function shareBaseUrl(){
 
 // ---- 編輯器頁渲染 ----
 function renderEventEditor(){
-  // 確保每次渲染前都同步最新的自訂維度配置
-  if (typeof rebuildDimIndex === 'function' && typeof getDimsSetting === 'function') {
-    try { rebuildDimIndex(getDimsSetting()); } catch(_){}
-  }
   const el = document.getElementById('eventEditorBox');
   if(!el) return;
   // 關掉編輯器（例如按返回）再次進來：沒有草稿物件就先建一份
   const ed = challengeEditorDraft();
   const d = ed.draft;
-  // 編輯中的賽事若已不存在（被刪），退回新模式，不然儲存時會找不到 key
+  // 確保每次渲染前都同步維度索引：
+  // 草稿貼了 DIM1 強制維度碼 → 用該碼的維度重建（否則自訂子維度不在 QUADRANTS 裡，
+  // 「子維度」下拉根本選不到），但 不寫回 profile —— 真正套用留到開戰。
+  if (typeof rebuildDimIndex === 'function') {
+    try {
+      const draftDims = (d && d.dims && typeof dimsDecode === 'function') ? dimsDecode(d.dims) : null;
+      if (draftDims) rebuildDimIndex(draftDims);
+      else if (typeof getDimsSetting === 'function') rebuildDimIndex(getDimsSetting());
+    } catch(_){}
+  }
   if(ed.mode === 'edit' && ed.key && !challengeCustoms().some(x => x && x.key === ed.key)){
     ed.mode = 'new'; ed.key = null; ed.draft = challengeCustomNewDraft();
   }
