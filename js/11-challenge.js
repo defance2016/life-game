@@ -650,7 +650,22 @@ function challengeInviteCode(){
   return `${ver}-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}.p${challengePartySize()}${extra}`;
 }
 function challengeParseInvite(code){
-  const raw = String(code || '').trim();
+  // 貼進來的常不是「純碼」：LINE 分享會帶標題文字、或整段分享連結（?ch=…）
+  // → 先從字串裡把 CHx 碼或連結參數撈出來，再走下面的純碼解析
+  let raw = String(code || '').trim();
+  if(!/^CH[1-5]-\S*$/.test(raw)){
+    // 連結參數優先（?ch=… 且值本身就是 CHx 碼）
+    try {
+      const usp = new URLSearchParams(raw.replace(/^[^?]*\?/, ''));
+      const p = usp.get('ch') || '';
+      if(/^CH[1-5]-/.test(p)) raw = p;
+    } catch(e){}
+    if(!/^CH[1-5]-/.test(raw)){
+      const m = raw.match(/(?:^|[\s「」『』（）()【】,:])(CH[1-5]-\S+)/);
+      if(!m) return null;
+      raw = m[1];
+    }
+  }
   // split('-')：defKey/日期不含「-」，但 base64 可能含；所以第 5 段之後再合併回來
   const parts = raw.split('-');
   if(parts.length < 4) return null;
@@ -713,19 +728,40 @@ function challengeMergeInvite(parsed){
   if(touched){ saveChallengeStore(st); }
   return touched;
 }
+// 邀請碼輸入的原位回饋：失敗/成功都寫在輸入框下面一行
+// （#log 在頁面最底下、只停留 2 秒，手機上根本看不到，使用者會以為按了沒反應）
+function challengeInviteMsg(msg, ok){
+  const row = document.querySelector('.chal-invite-row');
+  if(!row) return;
+  let m = row.nextElementSibling;
+  if(!m || !m.classList || !m.classList.contains('chal-invite-msg')){
+    m = document.createElement('div');
+    m.className = 'chal-invite-msg';
+    row.parentNode.insertBefore(m, row.nextSibling);
+  }
+  m.textContent = msg || '';
+  m.classList.toggle('is-err', !ok);
+  m.classList.toggle('is-ok', !!ok);
+}
 function challengeInviteFromInput(){
   const el = document.getElementById('challengeInviteInput');
   const parsed = challengeParseInvite(el ? el.value : '');
-  if(!parsed){ log(t('challenge.inviteInvalid')); return; }
+  if(!parsed){ challengeInviteMsg(t('challenge.inviteInvalid'), false); log(t('challenge.inviteInvalid')); return; }
   // 已經在同一場（例如主辦拿到隊友再分享的連結碼）→ 更新人數與名單，不重新加入
   if(challengeActive() && challengeActive().defKey === parsed.defKey && challengeMergeInvite(parsed)){
-    log(t('challenge.partyUpdated', { n: challengePartySize() }));
+    const msg = t('challenge.partyUpdated', { n: challengePartySize() });
+    challengeInviteMsg(msg, true); log(msg);
     try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
     return;
   }
-  if(!challengeJoinInvite(parsed)){ log(t('challenge.inviteBusy')); return; }
-  log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : ''));
+  if(!challengeJoinInvite(parsed)){
+    challengeInviteMsg(t('challenge.inviteBusy'), false);
+    log(t('challenge.inviteBusy')); return;
+  }
+  const okMsg = t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : '');
+  log(okMsg);
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  challengeInviteMsg(okMsg, true);
 }
 // ---- 邀請連結（方案 2：URL 帶 ?ch= 參數 → 點開即加入）----
 // 用「當前頁面網址」為基底（本機預覽／正式站／自架都能用）；

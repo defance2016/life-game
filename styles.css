@@ -526,6 +526,10 @@
   .chal-invite-row { display:flex; gap:8px; }
   .chal-invite-input { flex:1; min-width:0; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; }
   .chal-invite-row .chal-btn { flex:none; }
+  /* 邀請碼原位回饋：#log 在最底下且只 2 秒，手機看不到 → 在輸入框下面留一行 */
+  .chal-invite-msg { font-size:12px; margin-top:6px; min-height:0; }
+  .chal-invite-msg.is-err { color:#b91c1c; }
+  .chal-invite-msg.is-ok { color:#047857; font-weight:600; }
   .chal-sub { font-size:12px; color:#9ca3af; font-weight:700; margin-top:10px; }
   /* ===== 節慶主題（festival theme）：元素加 chal-theme-<key> 套主題色，--th / --th-d 為主題色/淡底 ===== */
   .chal-theme { --th:#0f766e; --th-bg:#f0fdfa; --th-border:#5eead4; border-color:var(--th-border) !important; background:var(--th-bg) !important; }
