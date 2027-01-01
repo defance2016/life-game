@@ -335,7 +335,9 @@ function challengeEventUnpack(code){
   const out = { ico: def.ico, name: def.name, type: def.type, target: def.target, days: def.days };
   if(def.type === 'quadSubs') out.quad = def.quad;
   if(def.subKey) out.subKey = def.subKey;
+  // quad 已在 challengeCustomUnpack 裡（那時碼上的維度索引還生效）從子維度反推好； 這行只在宿主索引剛好也查得到時補保險，查不到不覆盖已經有的值
   if(def.subKey && SUB_INDEX[def.subKey]) out.quad = SUB_INDEX[def.subKey].quad.key;
+  if(!out.quad && def.quad) out.quad = def.quad;
   if(def.type === 'moodDays') out.moodMin = def.moodMin;
   if(def.theme) out.theme = def.theme;
   if(def.from) out.from = def.from;
@@ -393,6 +395,10 @@ function challengeTextToEventDef(text){
     const out = { ico: cd.ico, name: cd.name, type: cd.type, target: cd.target, days: cd.days };
     if(cd.type === 'quadSubs') out.quad = cd.quad;
     if(cd.subKey) out.subKey = cd.subKey;
+    // quad：先從索引反推（索引有才有），查不到就用解包時用賽事自帶維度算好的值；
+    // 自訂象限不在本機索引時才不會把 quad 弄丢
+    if(cd.subKey && SUB_INDEX[cd.subKey]) out.quad = SUB_INDEX[cd.subKey].quad.key;
+    if(!out.quad && cd.quad) out.quad = cd.quad;
     if(cd.type === 'moodDays') out.moodMin = cd.moodMin;
     if(cd.theme) out.theme = cd.theme;
     if(cd.from) out.from = cd.from;

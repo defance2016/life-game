@@ -593,6 +593,23 @@ function challengeCustomUnpack(p, key){
   const target = Math.round(Number(p.t)), days = Math.round(Number(p.d));
   if(!(target >= 1 && target <= 999)) return null;
   if(!(days >= 0 && days <= 365)) return null;
+  // 賽事碼可能同時帶「強制維度（DM1 碼）」：它自帶的象限／子維度本機未必有，
+  // 但下面又要靠 QUAD_INDEX／SUB_INDEX 校驗。所以先看碼上有沒有可解的 dims，
+  // 有就先用那套維度做一次「虛擬校驗」（不動 profile、不動全域索引）。
+  const dm = (p.dm && typeof dimsDecode === 'function') ? dimsDecode(String(p.dm)) : null;
+  if(dm){
+    // 先用碼上的維度重建索引（暫存，後面結束前會還原），否則自訂象限/子維度永遠查不到 → 整笔拒絕
+    try {
+      const cur = (typeof getDimsSetting === 'function') ? getDimsSetting() : null;
+      if(typeof rebuildDimIndex === 'function') rebuildDimIndex(dm);
+      try { return challengeCustomUnpackWithDims(p, key, type, target, days); }
+      finally { if(cur && typeof rebuildDimIndex === 'function') rebuildDimIndex(cur); }
+    } catch(e) { /* 還原失敗不影響下面照預設走 */ }
+  }
+  return challengeCustomUnpackWithDims(p, key, type, target, days);
+}
+// 拉出來：在「當前索引」下驗證並組出 raw def；challengeCustomUnpack 負責先將碼上維度臨時套上
+function challengeCustomUnpackWithDims(p, key, type, target, days){
   if(type === 'quadSubs' && !QUAD_INDEX[p.q]) return null;
   // 子維度類：子維度要存在（跨裝置同一份 QUADRANTS），quad 從子維度反推；不存在就不信任整筆
   let subKey = '';
@@ -763,9 +780,14 @@ function challengeCollectDef(def){
     name, type, target, days,
   };
   if(type === 'quadSubs') raw.quad = def.quad;
-  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && def.subKey && SUB_INDEX[def.subKey]){
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && def.subKey){
+    // 子維度可能是賽事自帶強制維度的（本機 QUADRANTS 沒有）——解包那關已經驗過存在性，
+    // 這裡不能再靠 SUB_INDEX 擋，否則解好的 subKey/quad 會默默被丟掉。
     raw.subKey = String(def.subKey);
-    raw.quad = SUB_INDEX[raw.subKey].quad.key;
+    // quad 優先從索引反推，查不到就用 def 帶過來的（解包時用賽事維度算的）
+    const qi = SUB_INDEX[raw.subKey];
+    if(qi && qi.quad && qi.quad.key) raw.quad = qi.quad.key;
+    else if(def.quad) raw.quad = String(def.quad);
   }
   if(type === 'moodDays') raw.moodMin = challengeMoodMinOf(def);
   if(def.theme && CHALLENGE_THEME_MAP[def.theme]) raw.theme = def.theme;
