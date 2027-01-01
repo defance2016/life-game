@@ -95,7 +95,8 @@ function renderSynergyPreview(){
   const missing = SYNERGIES.filter(s => !s.quads.every(q => arr.includes(q)) && s.quads.some(q => arr.includes(q)))
     .sort((a, b) => b.quads.filter(q => arr.includes(q)).length - a.quads.filter(q => arr.includes(q)).length);
   if (!active.length && !missing.length) { el.replaceChildren(); return; }
-  const nameOf = k => QUAD_INDEX[k];
+  // 自訂/停用維度後 QUAD_INDEX 可能沒有 SYNERGIES 寫死的象限 key，取不到就退成空殼
+  const nameOf = k => QUAD_INDEX[k] || { icon: '⭐', name: k, short: k, color: '#94a3b8' };
   let html = '';
   if (active.length) {
     html += active.map(s => `<div class="syn-hit">${t('syn.hit', { name: s.name, icons: s.quads.map(q => nameOf(q).icon).join(' + '), xp: s.xp })}</div>`).join('');
@@ -115,7 +116,7 @@ function renderSynergyReport(){
   const week = synergyStats(7);
   const all = synergyStats(null);
   if (!all.days) { el.replaceChildren(); return; }
-  const nameOf = k => QUAD_INDEX[k];
+  const nameOf = k => QUAD_INDEX[k] || { icon: '⭐', name: k, short: k, color: '#94a3b8' };
   const hitted = Object.keys(all.hit).sort((a, b) => all.hit[b] - all.hit[a]);
   el.innerHTML = `<div class="corr-wrap">
     <div class="corr-title">${t('syn.title')}</div>

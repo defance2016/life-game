@@ -10,8 +10,11 @@ function renderInsight(){
   // 找最低象限
   let lowKey = DIM_ORDER[0], highKey = DIM_ORDER[0];
   DIM_ORDER.forEach(d => { if (vals[d] < vals[lowKey]) lowKey = d; if (vals[d] > vals[highKey]) highKey = d; });
+  // 自訂/停用維度後 DIM_ORDER 可能為空或含無對應象限的 key，取不到就整個提示區塊不畫
+  if(!DIM_ORDER.length) { el.className = 'insight none'; el.replaceChildren(); return; }
   const lowQ = QUAD_INDEX[lowKey];
   const highQ = QUAD_INDEX[highKey];
+  const fallbackQ = { icon: '⭐', name: lowKey || '', color: '#94a3b8' };
   const gap = vals[highKey] - vals[lowKey];
   // 找最低子維度
   let lowSub = null;
@@ -38,8 +41,8 @@ function renderInsight(){
     return;
   }
   el.className = 'insight';
-  el.innerHTML = t('insight.bottleneck', { icon: lowQ.icon, low: lowQ.name, v: vals[lowKey], high: highQ.name, gap })
-    + '<br>' + t('insight.focus', { sub: lowSub.sub.name, v: lowSub.v }) + biLine;
+  el.innerHTML = t('insight.bottleneck', { icon: (lowQ || fallbackQ).icon, low: (lowQ || fallbackQ).name, v: vals[lowKey], high: (highQ || fallbackQ).name, gap })
+    + (lowSub ? '<br>' + t('insight.focus', { sub: lowSub.sub.name, v: lowSub.v }) : '') + biLine;
 }
 
 // 人生平衡指數（0–100）：以四象限標準差映射，sd=0 → 100，sd≥3 → 0

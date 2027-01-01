@@ -143,7 +143,9 @@ function challengeDesc(def){
     // 象限來自 def.quad，或選了子維度時從子維度反推（兩者都存）
     const qi = def.subKey && SUB_INDEX[def.subKey];
     const q = QUAD_INDEX[def.quad] || (qi && qi.quad);
-    const sub = qi ? t('sub.' + def.subKey) : '';
+    // 名字用索引物件上的 name（含自訂名＋內建 i18n）；直接 t('sub.'+key) 對自訂 key
+    // 只會吐 key 本身，自訂象限／子維度就會變成原始 key
+    const sub = qi ? (qi.sub.name || def.subKey) : '';
     const mood = (def.type === 'moodDays') ? t('challenge.moodMinLabel', { n: challengeMoodMinOf(def) }) + ' · ' : '';
     const subLine = (def.type === 'subDays') ? (sub ? sub + ' · ' : t('challenge.anySub') + ' · ') : '';
     // 模板：{type} · 目標 {target} · {scope}{mood}{sub}{habit}→ {days}
@@ -151,7 +153,7 @@ function challengeDesc(def){
     let desc = t('challenge.customDesc', {
       type: t('challenge.type.' + def.type),
       target: def.target,
-      scope: q ? t('challenge.quad.' + q.key) + ' · ' : '',
+      scope: q ? (q.name || q.key) + ' · ' : '',
       sub: subLine,
       mood: mood,
       habit: habit ? (habit.text || '') + ' · ' : '',
@@ -441,6 +443,10 @@ function challengeStart(key){
   const def = challengeDef(key);
   if(!def) return false;
   if(def.type === 'habitDays' && !def.habitId) return false;
+  // 賽事自帶強制維度（DIM1 碼）：要在下面的子維度／象限校驗『之前』先套用，
+  // 否則自訂象限的子維度在 SUB_INDEX 裡根本不存在，這一關會直接把開戰擋掉（形成死結）。
+  // 套用失敗（沒碼／解不開）就維持原本流程，不影響內建賽事。
+  try { challengeApplyForcedDims(def); } catch(e){}
   // 子維度類要有指定子維度（subDays 沒指定會退化成任一、quadDays 要靠子維度/象限）；自訂建立時已擋，這裡守舊碼/手動呼叫
   if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && !(def.subKey ? SUB_INDEX[def.subKey] : (def.type === 'quadDays' && QUAD_INDEX[def.quad]))) return false;
   // 期間限定的自訂賽事：不在期間內不給開戰（舊連結/手動呼叫也擋）
@@ -470,8 +476,6 @@ function challengeStart(key){
     level: prog.level.lv,
   };
   saveChallengeStore(st);
-  // 賽事強制維度（DIM1 碼）：開戰當下才套用，讓賽事自帶的象限／子維度真的能玩
-  try { challengeApplyForcedDims(def); } catch(e){}
   return true;
 }
 // 賽事定義上的 dims（DIM1 碼）→ 寫進個人維度設定並立即重建索引。
@@ -589,6 +593,23 @@ function challengeCustomUnpack(p, key){
   const target = Math.round(Number(p.t)), days = Math.round(Number(p.d));
   if(!(target >= 1 && target <= 999)) return null;
   if(!(days >= 0 && days <= 365)) return null;
+  // 賽事碼可能同時帶「強制維度（DM1 碼）」：它自帶的象限／子維度本機未必有，
+  // 但下面又要靠 QUAD_INDEX／SUB_INDEX 校驗。所以先看碼上有沒有可解的 dims，
+  // 有就先用那套維度做一次「虛擬校驗」（不動 profile、不動全域索引）。
+  const dm = (p.dm && typeof dimsDecode === 'function') ? dimsDecode(String(p.dm)) : null;
+  if(dm){
+    // 先用碼上的維度重建索引（暫存，後面結束前會還原），否則自訂象限/子維度永遠查不到 → 整笔拒絕
+    try {
+      const cur = (typeof getDimsSetting === 'function') ? getDimsSetting() : null;
+      if(typeof rebuildDimIndex === 'function') rebuildDimIndex(dm);
+      try { return challengeCustomUnpackWithDims(p, key, type, target, days); }
+      finally { if(cur && typeof rebuildDimIndex === 'function') rebuildDimIndex(cur); }
+    } catch(e) { /* 還原失敗不影響下面照預設走 */ }
+  }
+  return challengeCustomUnpackWithDims(p, key, type, target, days);
+}
+// 拉出來：在「當前索引」下驗證並組出 raw def；challengeCustomUnpack 負責先將碼上維度臨時套上
+function challengeCustomUnpackWithDims(p, key, type, target, days){
   if(type === 'quadSubs' && !QUAD_INDEX[p.q]) return null;
   // 子維度類：子維度要存在（跨裝置同一份 QUADRANTS），quad 從子維度反推；不存在就不信任整筆
   let subKey = '';
@@ -629,7 +650,22 @@ function challengeInviteCode(){
   return `${ver}-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}.p${challengePartySize()}${extra}`;
 }
 function challengeParseInvite(code){
-  const raw = String(code || '').trim();
+  // 貼進來的常不是「純碼」：LINE 分享會帶標題文字、或整段分享連結（?ch=…）
+  // → 先從字串裡把 CHx 碼或連結參數撈出來，再走下面的純碼解析
+  let raw = String(code || '').trim();
+  if(!/^CH[1-5]-\S*$/.test(raw)){
+    // 連結參數優先（?ch=… 且值本身就是 CHx 碼）
+    try {
+      const usp = new URLSearchParams(raw.replace(/^[^?]*\?/, ''));
+      const p = usp.get('ch') || '';
+      if(/^CH[1-5]-/.test(p)) raw = p;
+    } catch(e){}
+    if(!/^CH[1-5]-/.test(raw)){
+      const m = raw.match(/(?:^|[\s「」『』（）()【】,:])(CH[1-5]-\S+)/);
+      if(!m) return null;
+      raw = m[1];
+    }
+  }
   // split('-')：defKey/日期不含「-」，但 base64 可能含；所以第 5 段之後再合併回來
   const parts = raw.split('-');
   if(parts.length < 4) return null;
@@ -692,19 +728,51 @@ function challengeMergeInvite(parsed){
   if(touched){ saveChallengeStore(st); }
   return touched;
 }
+// 邀請碼折疊區開關狀態：只記在記憶體（不進 challengeStore，避免義雜資料污染挑戰紀錄）。
+// 展開後重繪（例如換賽事）要記得還開著，不然使用者剛點開就被收起來；
+// 重新整理頁面回到收起（預設）合理。
+let challengeInviteOpen = false;
+// 邀請碼折疊區開關：展開後把焦點放到輸入框，手機上直接彈鍵盤
+function challengeInviteFoldToggle(open){
+  challengeInviteOpen = !!open;
+  if(open){
+    setTimeout(() => { try { const ta = document.getElementById('challengeInviteInput'); if(ta) ta.focus(); } catch(e){} }, 0);
+  }
+}
+// 邀請碼輸入的原位回饋：失敗/成功都寫在輸入框下面一行
+// （#log 在頁面最底下、只停留 2 秒，手機上根本看不到，使用者會以為按了沒反應）
+function challengeInviteMsg(msg, ok){
+  const row = document.querySelector('.chal-invite-row');
+  if(!row) return;
+  let m = row.nextElementSibling;
+  if(!m || !m.classList || !m.classList.contains('chal-invite-msg')){
+    m = document.createElement('div');
+    m.className = 'chal-invite-msg';
+    row.parentNode.insertBefore(m, row.nextSibling);
+  }
+  m.textContent = msg || '';
+  m.classList.toggle('is-err', !ok);
+  m.classList.toggle('is-ok', !!ok);
+}
 function challengeInviteFromInput(){
   const el = document.getElementById('challengeInviteInput');
   const parsed = challengeParseInvite(el ? el.value : '');
-  if(!parsed){ log(t('challenge.inviteInvalid')); return; }
+  if(!parsed){ challengeInviteMsg(t('challenge.inviteInvalid'), false); log(t('challenge.inviteInvalid')); return; }
   // 已經在同一場（例如主辦拿到隊友再分享的連結碼）→ 更新人數與名單，不重新加入
   if(challengeActive() && challengeActive().defKey === parsed.defKey && challengeMergeInvite(parsed)){
-    log(t('challenge.partyUpdated', { n: challengePartySize() }));
+    const msg = t('challenge.partyUpdated', { n: challengePartySize() });
+    challengeInviteMsg(msg, true); log(msg);
     try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
     return;
   }
-  if(!challengeJoinInvite(parsed)){ log(t('challenge.inviteBusy')); return; }
-  log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : ''));
+  if(!challengeJoinInvite(parsed)){
+    challengeInviteMsg(t('challenge.inviteBusy'), false);
+    log(t('challenge.inviteBusy')); return;
+  }
+  const okMsg = t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : '');
+  log(okMsg);
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  challengeInviteMsg(okMsg, true);
 }
 // ---- 邀請連結（方案 2：URL 帶 ?ch= 參數 → 點開即加入）----
 // 用「當前頁面網址」為基底（本機預覽／正式站／自架都能用）；
@@ -759,9 +827,14 @@ function challengeCollectDef(def){
     name, type, target, days,
   };
   if(type === 'quadSubs') raw.quad = def.quad;
-  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && def.subKey && SUB_INDEX[def.subKey]){
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && def.subKey){
+    // 子維度可能是賽事自帶強制維度的（本機 QUADRANTS 沒有）——解包那關已經驗過存在性，
+    // 這裡不能再靠 SUB_INDEX 擋，否則解好的 subKey/quad 會默默被丟掉。
     raw.subKey = String(def.subKey);
-    raw.quad = SUB_INDEX[raw.subKey].quad.key;
+    // quad 優先從索引反推，查不到就用 def 帶過來的（解包時用賽事維度算的）
+    const qi = SUB_INDEX[raw.subKey];
+    if(qi && qi.quad && qi.quad.key) raw.quad = qi.quad.key;
+    else if(def.quad) raw.quad = String(def.quad);
   }
   if(type === 'moodDays') raw.moodMin = challengeMoodMinOf(def);
   if(def.theme && CHALLENGE_THEME_MAP[def.theme]) raw.theme = def.theme;
@@ -1079,12 +1152,17 @@ function renderChallenge(){
     html += `<div class="chal-streak">${uiIcon('ch-streak', 14, UI_CH_COLOR['ch-streak'])} ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
+  // 折起來收成一個「有邀請碼？」連結：一般人不用這區，直接展在頁尾會把清單攆到很下面
+  // （手機要滑好幾屏才找得到）。用原生 details 不用另外寫 JS，展開狀態記在 challengeStore().inviteOpen
   if(!a){
-    html += `<div class="chal-sub">${t('challenge.inviteTitle')}</div>
-    <div class="chal-invite-row">
-      <input id="challengeInviteInput" class="chal-invite-input" type="text" autocomplete="off" placeholder="${t('challenge.invitePh')}">
-      <button class="btn chal-btn" onclick="challengeInviteFromInput()">${t('challenge.inviteJoin')}</button>
-    </div>`;
+    const open = challengeInviteOpen;
+    html += `<details class="chal-invite-fold"${open ? ' open' : ''} ontoggle="challengeInviteFoldToggle(this.open)">
+      <summary class="chal-invite-summary">${t('challenge.inviteFold')}</summary>
+      <div class="chal-invite-row">
+        <input id="challengeInviteInput" class="chal-invite-input" type="text" autocomplete="off" placeholder="${escapeHtml(t('challenge.invitePh'))}" onkeydown="if(event.key==='Enter')challengeInviteFromInput()">
+        <button class="btn chal-btn" onclick="challengeInviteFromInput()">${escapeHtml(t('challenge.inviteJoin'))}</button>
+      </div>
+    </details>`;
   }
   el.innerHTML = html;
 }
@@ -1120,17 +1198,23 @@ function showChallengeHistoryDetail(i){
 // 行內 onclick 用（全域）；獨立編輯器頁沒有 10-app 的 log，改走 eventLog（缺 #log 也不報錯）
 function startChallenge(key){
   if(!challengeStart(key)){ eventLog(t('challenge.busy')); return; }
+  // 開戰可能已套上賽事強制維度（challengeStart 内 challengeApplyForcedDims）：
+  // 套用後索引換了一套，所有用象限／子維度渲染的區塊都得重繪，不只挑戰卡
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.started'));
 }
 function joinSeasonChallenge(){
   if(!challengeJoinSeason()){ eventLog(t('challenge.busy')); return; }
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.started'));
 }
 function abortChallenge(){
+  // 中止會還原使用者自己的維度（challengeRestoreDims）→ 同樣要全套重繪
   challengeAbort();
   try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.aborted'));
 }
 // 邀請好友：優先原生分享（方案 4：手機 LINE/WhatsApp 點連結即加入）；

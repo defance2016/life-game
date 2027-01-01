@@ -169,6 +169,11 @@ function openEventEditor(from){
   renderEventEditor();
 }
 function closeEventEditor(){
+  // 離開編輯器時把索引還原成使用者自己的維度：編輯時為了讓下拉選得到
+  // 自訂子維度，可能臨時套過草稿的 DIM1 強制維度（見 renderEventEditor）
+  try {
+    if (typeof rebuildDimIndex === 'function' && typeof getDimsSetting === 'function') rebuildDimIndex(getDimsSetting());
+  } catch(_){}
   const back = (challengeEditorDraft().from) || 'settings';
   if(typeof switchTab !== 'function'){ location.href = 'life-game.html'; return; }
   switchTab(back === 'events' ? 'settings' : back);
@@ -188,6 +193,8 @@ function editEventChallenge(key){
     theme: c.theme || '', from: c.from || '', to: c.to || '',
     fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
     toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
+    // 強制維度碼要跟著回來，不然編輯既有賽事一儲存就把 dims 洗掉
+    dims: c.dims || '',
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -208,6 +215,7 @@ function copyEventChallenge(key){
     theme: c.theme || '', from: c.from || '', to: c.to || '',
     fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
     toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
+    dims: c.dims || '',
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -272,6 +280,15 @@ function eventDimPreview(val){
   if(nX) parts.push(t('dims.previewSubs', { n: nX }));
   el.style.color = '#047857';
   el.textContent = t('dims.previewOk') + ' ' + parts.join(' · ');
+  // 碼真的變了（或第一次變得可解析）→ 重繪一次，讓象限／子維度下拉換成這套維度。
+  // 不然貼完碼下拉還是舊的，自訂子維度根本選不到。重繪會失焦，把焦點放回輸入框。
+  const sig = d.disabled.join(',') + '|' + Object.keys(d.rename).join(',') + '|' + nQ + '|' + nX;
+  if(eventDimPreview._sig !== sig){
+    eventDimPreview._sig = sig;
+    renderEventEditor();
+    const inp = document.querySelector('.ev-form input[oninput*="eventDimPreview"]');
+    if(inp){ try { inp.focus(); inp.selectionStart = inp.selectionEnd = inp.value.length; } catch(_){} }
+  }
 }
 // 下拉欄位變了：更新草稿、要換顯示的欄位就重繪，但保留輸入值（草稿就是值）
 function eventDraftSelect(field, value){
@@ -318,7 +335,9 @@ function challengeEventUnpack(code){
   const out = { ico: def.ico, name: def.name, type: def.type, target: def.target, days: def.days };
   if(def.type === 'quadSubs') out.quad = def.quad;
   if(def.subKey) out.subKey = def.subKey;
+  // quad 已在 challengeCustomUnpack 裡（那時碼上的維度索引還生效）從子維度反推好； 這行只在宿主索引剛好也查得到時補保險，查不到不覆盖已經有的值
   if(def.subKey && SUB_INDEX[def.subKey]) out.quad = SUB_INDEX[def.subKey].quad.key;
+  if(!out.quad && def.quad) out.quad = def.quad;
   if(def.type === 'moodDays') out.moodMin = def.moodMin;
   if(def.theme) out.theme = def.theme;
   if(def.from) out.from = def.from;
@@ -376,10 +395,16 @@ function challengeTextToEventDef(text){
     const out = { ico: cd.ico, name: cd.name, type: cd.type, target: cd.target, days: cd.days };
     if(cd.type === 'quadSubs') out.quad = cd.quad;
     if(cd.subKey) out.subKey = cd.subKey;
+    // quad：先從索引反推（索引有才有），查不到就用解包時用賽事自帶維度算好的值；
+    // 自訂象限不在本機索引時才不會把 quad 弄丢
+    if(cd.subKey && SUB_INDEX[cd.subKey]) out.quad = SUB_INDEX[cd.subKey].quad.key;
+    if(!out.quad && cd.quad) out.quad = cd.quad;
     if(cd.type === 'moodDays') out.moodMin = cd.moodMin;
     if(cd.theme) out.theme = cd.theme;
     if(cd.from) out.from = cd.from;
     if(cd.to) out.to = cd.to;
+    // 邀請碼帶來的賽事也可能有強制維度（CH5 的第 5 段 customPack 會帶 dm）
+    if(cd.dims) out.dims = cd.dims;
     return out;
   }
   return null;
@@ -501,22 +526,29 @@ function shareBaseUrl(){
 
 // ---- 編輯器頁渲染 ----
 function renderEventEditor(){
-  // 確保每次渲染前都同步最新的自訂維度配置
-  if (typeof rebuildDimIndex === 'function' && typeof getDimsSetting === 'function') {
-    try { rebuildDimIndex(getDimsSetting()); } catch(_){}
-  }
   const el = document.getElementById('eventEditorBox');
   if(!el) return;
   // 關掉編輯器（例如按返回）再次進來：沒有草稿物件就先建一份
   const ed = challengeEditorDraft();
   const d = ed.draft;
-  // 編輯中的賽事若已不存在（被刪），退回新模式，不然儲存時會找不到 key
+  // 確保每次渲染前都同步維度索引：
+  // 草稿貼了 DIM1 強制維度碼 → 用該碼的維度重建（否則自訂子維度不在 QUADRANTS 裡，
+  // 「子維度」下拉根本選不到），但 不寫回 profile —— 真正套用留到開戰。
+  if (typeof rebuildDimIndex === 'function') {
+    try {
+      const draftDims = (d && d.dims && typeof dimsDecode === 'function') ? dimsDecode(d.dims) : null;
+      if (draftDims) rebuildDimIndex(draftDims);
+      else if (typeof getDimsSetting === 'function') rebuildDimIndex(getDimsSetting());
+    } catch(_){}
+  }
   if(ed.mode === 'edit' && ed.key && !challengeCustoms().some(x => x && x.key === ed.key)){
     ed.mode = 'new'; ed.key = null; ed.draft = challengeCustomNewDraft();
   }
   // 與表單欄位相關的清單（下拉）
   const typeOpts = CHALLENGE_CUSTOM_TYPES.map(tp => `<option value="${tp}"${d.type === tp ? ' selected' : ''}>${escapeHtml(t('challenge.type.' + tp))}</option>`).join('');
-  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}</option>`).join('');
+  // 象限名用索引物件的 name（自訂象限有 customName、內建有 i18n）；直接 t('challenge.quad.'+key)
+  // 對自訂 key 只會吐 key 本身
+  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(q.name || t('challenge.quad.' + q.key))}</option>`).join('');
   const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
   if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
   const habitOpts = habits.map(h => `<option value="${escapeHtml(String(h.id))}"${String(d.habitId) === String(h.id) ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');
@@ -657,8 +689,8 @@ function renderEventEditor(){
       </div>
       <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
       
-      <label class="ev-field"><span>強制维度配置 (DIM1 码)</span>
-        <input type="text" placeholder="粘贴 DIM1- 分享码 (留空则不强制)" value="${escapeHtml(d.dims || '')}" 
+      <label class="ev-field"><span>${escapeHtml(t('challenge.dimsLabel'))}</span>
+        <input type="text" placeholder="${escapeHtml(t('challenge.dimsPh'))}" value="${escapeHtml(d.dims || '')}" 
           oninput="eventDraftInput('dims', this.value); eventDimPreview(this.value)">
         <div id="dimPreviewResult" style="font-size:12px; margin-top:4px; min-height:18px;"></div>
       </label>
@@ -690,6 +722,9 @@ function renderEventEditor(){
     </div>`;
   // 預覽圖要等 DOM 插進去才能塞 src（canvas 繪圖在 eventPreviewDraw）
   eventPreviewDraw();
+  // 重繪會把 #dimPreviewResult 重置成空的：用草稿裡的 dims 把解析結果補回來，
+  // 不然貼完碼之後一改下拉／切頁回來，畫面像「沒識別」一樣空白
+  if(d.dims) eventDimPreview(d.dims);
 }
 // 編輯器：「新賽事」重置草稿（從編輯模式回來）
 function eventNewDraft(){

@@ -121,6 +121,7 @@ function renderBalanceRings(){
   const R = 30, C = 2 * Math.PI * R;
   const ring = (key) => {
     const q = QUAD_INDEX[key];
+    if(!q) return '';
     const v = Math.max(0, Math.min(10, scores[key] || 0));
     const off = C * (1 - v / 10);
     return `<div class="ring-item" style="--qc:${q.color}">
