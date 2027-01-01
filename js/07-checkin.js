@@ -131,12 +131,14 @@ ${q ? `<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)} ${q.s
 <span class="issue-del" title="${t('issue.delete')}" onclick="deleteCustomStrategy('${s.id}')">✕</span>
     </div>`;
   }).join('');
+  // 策略庫的 quad 是寫死的內建 key；個人化維度（或賽事強制維度）可能把該象限停用/改掉，
+  // QUAD_INDEX 查不到就會炸在 q.color → 一律退成「未分類」照樣列出，不讓整頁渲染中斷。
   const libraryHtml = STRATEGY_LIBRARY.map(s => {
     const q = QUAD_INDEX[s.quad];
     const has = added(s.id);
-    return `<div class="habit-row" style="cursor:default;--qc:${q.color}">
+    return `<div class="habit-row" style="cursor:default;--qc:${q ? q.color : '#94a3b8'}">
 <span class="habit-text">${escapeHtml(s.name)}</span>
-<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)} ${q.short}</span>
+${q ? `<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)} ${q.short}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
 <span class="verdict-btn" style="${has ? 'color:#94a3b8;cursor:default' : 'color:#0f766e;cursor:pointer'}"
         ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
     </div>`;

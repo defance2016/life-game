@@ -188,6 +188,8 @@ function editEventChallenge(key){
     theme: c.theme || '', from: c.from || '', to: c.to || '',
     fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
     toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
+    // 強制維度碼要跟著回來，不然編輯既有賽事一儲存就把 dims 洗掉
+    dims: c.dims || '',
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -208,6 +210,7 @@ function copyEventChallenge(key){
     theme: c.theme || '', from: c.from || '', to: c.to || '',
     fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
     toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
+    dims: c.dims || '',
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -380,6 +383,8 @@ function challengeTextToEventDef(text){
     if(cd.theme) out.theme = cd.theme;
     if(cd.from) out.from = cd.from;
     if(cd.to) out.to = cd.to;
+    // 邀請碼帶來的賽事也可能有強制維度（CH5 的第 5 段 customPack 會帶 dm）
+    if(cd.dims) out.dims = cd.dims;
     return out;
   }
   return null;
@@ -657,8 +662,8 @@ function renderEventEditor(){
       </div>
       <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
       
-      <label class="ev-field"><span>強制维度配置 (DIM1 码)</span>
-        <input type="text" placeholder="粘贴 DIM1- 分享码 (留空则不强制)" value="${escapeHtml(d.dims || '')}" 
+      <label class="ev-field"><span>${escapeHtml(t('challenge.dimsLabel'))}</span>
+        <input type="text" placeholder="${escapeHtml(t('challenge.dimsPh'))}" value="${escapeHtml(d.dims || '')}" 
           oninput="eventDraftInput('dims', this.value); eventDimPreview(this.value)">
         <div id="dimPreviewResult" style="font-size:12px; margin-top:4px; min-height:18px;"></div>
       </label>

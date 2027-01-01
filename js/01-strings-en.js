@@ -631,6 +631,8 @@ const EN = {
         'challenge.periodHint': 'Can only be started within this period (wraps across years, e.g. 12-20 → 01-05). Leave empty for no limit.',
         'challenge.periodRange': 'Period {from} ~ {to}',
         'challenge.themeLabel': 'Festival theme',
+        'challenge.dimsLabel': 'Forced dimensions (DIM1 code)',
+        'challenge.dimsPh': 'Paste a DIM1- share code (empty = no forced dims)',
         'challenge.themeNone': 'None',
         'challenge.theme.xmas': 'Christmas',
         'challenge.theme.newyear': 'New Year',

@@ -60,7 +60,7 @@ function weeklyExtremes(){
 // 今日頁：把最強 / 最弱象限在分數卡上加高亮
 function renderQuadHighlight(){
   const ex = weeklyExtremes();
-  ['mind','body','spirit','voc'].forEach(k => {
+  DIM_ORDER.forEach(k => {
     const el = document.getElementById('sv-' + k);
     if(!el) return;
     const card = el.closest('.score-item');
@@ -68,9 +68,9 @@ function renderQuadHighlight(){
     card.classList.toggle('strong', k === ex.strong);
     card.classList.toggle('weak', k === ex.weak);
     card.title = k === ex.strong
-      ? t('moment.strongest', { q: QUAD_INDEX[k].name, v: ex.scores[k] })
+      ? t('moment.strongest', { q: quadNameOr(k), v: ex.scores[k] })
       : k === ex.weak
-        ? t('moment.weakest', { q: QUAD_INDEX[k].name, v: ex.scores[k] })
+        ? t('moment.weakest', { q: quadNameOr(k), v: ex.scores[k] })
         : '';
   });
 }

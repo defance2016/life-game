@@ -81,13 +81,17 @@ function weeklyStats(){
   };
 }
 
+// 象限名稱：自訂/停用維度後 QUAD_INDEX 可能沒有這個 key，不能直接取 .name
+// （宣告在 08e-moment 也在用，屬於更通用的工具函式）
+function quadNameOr(key){ const q = QUAD_INDEX[key]; return q ? q.name : ''; }
+
 // 週報的 3~4 句結論（回傳 { lines: [html...], text: 純文字 }）
 function weeklyInsightLines(st){
   const lines = [];
   if(!st.hasData) return lines;
   // 1) 平衡
   if(st.bi >= 75) lines.push({ html: t('weekly.lineBalanceGood', { bi: st.bi }), text: t('weekly.lineBalanceGood', { bi: st.bi }) });
-  else lines.push({ html: t('weekly.lineBalance', { bi: st.bi, q: escapeHtml(QUAD_INDEX[st.weak].name) }), text: t('weekly.lineBalance', { bi: st.bi, q: QUAD_INDEX[st.weak].name }) });
+  else lines.push({ html: t('weekly.lineBalance', { bi: st.bi, q: escapeHtml(quadNameOr(st.weak)) }), text: t('weekly.lineBalance', { bi: st.bi, q: quadNameOr(st.weak) }) });
   // 2) 與上週比（只看是否有轉變）
   let bestDelta = null;
   DIM_ORDER.forEach(k => {
@@ -97,7 +101,7 @@ function weeklyInsightLines(st){
   });
   if(bestDelta && bestDelta.d !== 0){
     const dir = bestDelta.d > 0 ? t('weekly.dirUp') : t('weekly.dirDown');
-    const txt = t('weekly.lineTrend', { q: escapeHtml(QUAD_INDEX[bestDelta.q].name), dir, d: Math.abs(bestDelta.d) });
+    const txt = t('weekly.lineTrend', { q: escapeHtml(quadNameOr(bestDelta.q)), dir, d: Math.abs(bestDelta.d) });
     lines.push({ html: txt, text: txt });
   }
   // 3) 行動最多的子維度
@@ -108,7 +112,7 @@ function weeklyInsightLines(st){
   }
   // 4) 心情提振
   if(st.moodBoost){
-    const txt = t('weekly.lineMood', { q: escapeHtml(st.moodBoost.q.name), d: '+' + st.moodBoost.d.toFixed(1) });
+    const txt = t('weekly.lineMood', { q: escapeHtml(st.moodBoost.q ? st.moodBoost.q.name : ''), d: '+' + st.moodBoost.d.toFixed(1) });
     lines.push({ html: txt, text: txt });
   }
   // 5) 習慣
@@ -117,7 +121,7 @@ function weeklyInsightLines(st){
     lines.push({ html: txt, text: txt });
   }
   // 6) 下週建議
-  lines.push({ html: t('weekly.lineTodo', { q: escapeHtml(QUAD_INDEX[st.weak].name) }), text: t('weekly.lineTodo', { q: QUAD_INDEX[st.weak].name }) });
+  lines.push({ html: t('weekly.lineTodo', { q: escapeHtml(quadNameOr(st.weak)) }), text: t('weekly.lineTodo', { q: quadNameOr(st.weak) }) });
   return lines;
 }
 

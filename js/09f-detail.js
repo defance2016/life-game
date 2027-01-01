@@ -11,6 +11,7 @@ function subScoreHistory(subKey){
 }
 function openSubDetail(quadKey, subKey){
   const q = QUAD_INDEX[quadKey];
+  if(!q || !Array.isArray(q.subs)) return;
   const sub = q.subs.find(s => s.key === subKey);
   if(!sub) return;
   document.getElementById('subModalTitle').innerHTML = `<span style="color:${q.color}">${quadIcon(q, 18)} ${sub.name}</span>`;

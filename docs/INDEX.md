@@ -123,7 +123,7 @@
 - var：`FOCUS_DAYS_KEEP`
 
 ### `08d-weekly.js`
-- fn：`weekRange` `inRange` `assessmentsIn` `avgQuadScores` `quadAvgSafe` `weeklyStats` `weeklyInsightLines` `renderWeekly` `weeklyPlainText` `copyWeeklyText` `fallbackCopy` `shareWeeklyImage` `weeklyShareText`
+- fn：`weekRange` `inRange` `assessmentsIn` `avgQuadScores` `quadAvgSafe` `weeklyStats` `quadNameOr` `weeklyInsightLines` `renderWeekly` `weeklyPlainText` `copyWeeklyText` `fallbackCopy` `shareWeeklyImage` `weeklyShareText`
 
 ### `08e-moment.js`
 - fn：`momentStore` `saveMomentStore` `checkSkillMoments` `checkSkillMomentsAndToast` `weeklyExtremes` `renderQuadHighlight` `showMomentToast` `flushMomentToast` `nextMomentToast` `shareMomentImage`

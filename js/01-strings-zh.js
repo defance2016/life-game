@@ -643,6 +643,8 @@ const ZH = {
         'challenge.periodHint': '只在這段期間內可以開戰（跨年如 12-20 → 01-05 也可以）；留空就不限期。',
         'challenge.periodRange': '期間 {from} ~ {to}',
         'challenge.themeLabel': '節慶主題',
+        'challenge.dimsLabel': '強制維度設定（DIM1 分享碼）',
+        'challenge.dimsPh': '貼上 DIM1- 分享碼（留空則不強制）',
         'challenge.themeNone': '一般（無主題）',
         'challenge.theme.xmas': '聖誕節',
         'challenge.theme.newyear': '新年',

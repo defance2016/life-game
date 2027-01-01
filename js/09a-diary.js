@@ -15,8 +15,9 @@ function renderDiary(){
   let list = all;
   if (f.mode === 'entry') list = all.filter(c => (c.entry || '').trim());
   else if (f.mode === 'quad' && f.quad) {
+    // 篩選中的象限可能已因自訂/停用維度消失，退成空集合而不是炸掉
     const q = QUAD_INDEX[f.quad];
-    const keys = new Set(q.subs.map(s => s.key));
+    const keys = new Set(q && Array.isArray(q.subs) ? q.subs.map(s => s.key) : []);
     list = all.filter(c => (c.subs || []).some(k => keys.has(k)));
   }
   if (f.q) {

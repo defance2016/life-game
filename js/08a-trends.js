@@ -182,7 +182,7 @@ return { sub, times, delta: last.subs[subKey] - first.subs[subKey] };
     let lowKey = DIM_ORDER[0];
     DIM_ORDER.forEach(k => { if(scores[k] < scores[lowKey]) lowKey = k; });
     const lowQ = QUAD_INDEX[lowKey];
-    if(bi < 75) text = t('advice.balance', { bi, q: lowQ.name });
+    if(bi < 75) text = t('advice.balance', { bi, q: lowQ ? lowQ.name : '' });
   }
 
   // 4) 都很均衡
