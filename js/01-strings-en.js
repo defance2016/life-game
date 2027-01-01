@@ -497,7 +497,7 @@ const EN = {
         'badge.ch_levelup.name': '🚀 Climber', 'badge.ch_levelup.desc': 'Complete the Level Up challenge',
         // Invite (no backend: invite code to play together)
         'challenge.invite': '📤 Invite friend',
-        'challenge.inviteTitle': 'Enter a friend\u2019s invite code',
+        'challenge.inviteFold': 'Have an invite code? Tap to enter',
         'challenge.invitePh': 'Paste the invite code',
         'challenge.inviteJoin': 'Join',
         'challenge.inviteCopied': '📋 Invite code copied, share image ready',

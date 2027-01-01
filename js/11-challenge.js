@@ -728,6 +728,17 @@ function challengeMergeInvite(parsed){
   if(touched){ saveChallengeStore(st); }
   return touched;
 }
+// 邀請碼折疊區開關狀態：只記在記憶體（不進 challengeStore，避免義雜資料污染挑戰紀錄）。
+// 展開後重繪（例如換賽事）要記得還開著，不然使用者剛點開就被收起來；
+// 重新整理頁面回到收起（預設）合理。
+let challengeInviteOpen = false;
+// 邀請碼折疊區開關：展開後把焦點放到輸入框，手機上直接彈鍵盤
+function challengeInviteFoldToggle(open){
+  challengeInviteOpen = !!open;
+  if(open){
+    setTimeout(() => { try { const ta = document.getElementById('challengeInviteInput'); if(ta) ta.focus(); } catch(e){} }, 0);
+  }
+}
 // 邀請碼輸入的原位回饋：失敗/成功都寫在輸入框下面一行
 // （#log 在頁面最底下、只停留 2 秒，手機上根本看不到，使用者會以為按了沒反應）
 function challengeInviteMsg(msg, ok){
@@ -1141,12 +1152,17 @@ function renderChallenge(){
     html += `<div class="chal-streak">${uiIcon('ch-streak', 14, UI_CH_COLOR['ch-streak'])} ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
+  // 折起來收成一個「有邀請碼？」連結：一般人不用這區，直接展在頁尾會把清單攆到很下面
+  // （手機要滑好幾屏才找得到）。用原生 details 不用另外寫 JS，展開狀態記在 challengeStore().inviteOpen
   if(!a){
-    html += `<div class="chal-sub">${t('challenge.inviteTitle')}</div>
-    <div class="chal-invite-row">
-      <input id="challengeInviteInput" class="chal-invite-input" type="text" autocomplete="off" placeholder="${t('challenge.invitePh')}">
-      <button class="btn chal-btn" onclick="challengeInviteFromInput()">${t('challenge.inviteJoin')}</button>
-    </div>`;
+    const open = challengeInviteOpen;
+    html += `<details class="chal-invite-fold"${open ? ' open' : ''} ontoggle="challengeInviteFoldToggle(this.open)">
+      <summary class="chal-invite-summary">${t('challenge.inviteFold')}</summary>
+      <div class="chal-invite-row">
+        <input id="challengeInviteInput" class="chal-invite-input" type="text" autocomplete="off" placeholder="${escapeHtml(t('challenge.invitePh'))}" onkeydown="if(event.key==='Enter')challengeInviteFromInput()">
+        <button class="btn chal-btn" onclick="challengeInviteFromInput()">${escapeHtml(t('challenge.inviteJoin'))}</button>
+      </div>
+    </details>`;
   }
   el.innerHTML = html;
 }

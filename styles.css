@@ -526,6 +526,13 @@
   .chal-invite-row { display:flex; gap:8px; }
   .chal-invite-input { flex:1; min-width:0; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; }
   .chal-invite-row .chal-btn { flex:none; }
+  /* 邀請碼折疊區：預設只留一行「有邀請碼？」連結，展開才顯示輸入框 */
+  .chal-invite-fold { margin-top:10px; }
+  .chal-invite-summary { cursor:pointer; font-size:12px; color:#0f766e; font-weight:700; list-style:none; }
+  .chal-invite-summary::-webkit-details-marker { display:none; }
+  .chal-invite-summary::after { content:'▾'; margin-left:4px; display:inline-block; transition:transform .15s ease; }
+  .chal-invite-fold[open] .chal-invite-summary::after { transform:rotate(180deg); }
+  .chal-invite-fold .chal-invite-row { margin-top:8px; }
   /* 邀請碼原位回饋：#log 在最底下且只 2 秒，手機看不到 → 在輸入框下面留一行 */
   .chal-invite-msg { font-size:12px; margin-top:6px; min-height:0; }
   .chal-invite-msg.is-err { color:#b91c1c; }
@@ -992,6 +999,9 @@
     .chal-wall-detail { color:#cbd5e1; }
     .chal-wall-detail:not(:empty) { border-color:#334155; background:#0f172a; }
     .chal-invite-input { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .chal-invite-summary { color:#5eead4; }
+    .chal-invite-msg.is-err { color:#fca5a5; }
+    .chal-invite-msg.is-ok { color:#6ee7b7; }
     /* 節慶主題（深色）：主題色改亮，底色改沉 */
     .chal-theme { --th:#5eead4; --th-bg:#0f2e26; --th-border:#115e59; }
     .chal-theme-xmas { --th:#fca5a5; --th-bg:#2a1a18; --th-border:#7f1d1d; }

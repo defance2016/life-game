@@ -509,7 +509,7 @@ const ZH = {
         'badge.ch_levelup.name': '🚀 升級', 'badge.ch_levelup.desc': '完成「等級提升」挑戰',
         // 邀請（零後端：邀請碼同場）
         'challenge.invite': '📤 邀請好友',
-        'challenge.inviteTitle': '輸入好友邀請碼',
+        'challenge.inviteFold': '有邀請碼？點此輸入',
         'challenge.invitePh': '貼上好友給你的邀請碼',
         'challenge.inviteJoin': '加入',
         'challenge.inviteCopied': '📋 邀請碼已複製，分享圖也做好了',
