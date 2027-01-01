@@ -133,8 +133,15 @@ function dimsEncode(){
   return 'DIM1-' + b64Enc(JSON.stringify(pack));
 }
 function dimsDecode(code){
-  const raw = String(code || '').trim();
-  if(!/^DIM1-/.test(raw)) return null;
+  // 貼上的碼可能夾在文字裡、大小寫跑掉、或帶換行（LINE / 訊息貼來很常見）
+  // → 先從字串裡把 DIM1- 那段撈出來再解，不要直接因為前綴不符就判無效
+  let raw = String(code || '').trim();
+  if(!/^DIM1-/i.test(raw)){
+    const m = raw.match(/DIM1-[A-Za-z0-9+/=_-]+/i);
+    if(!m) return null;
+    raw = m[0];
+  }
+  raw = raw.replace(/^dims?1-/i, 'DIM1-');
   let p;
   try { p = JSON.parse(b64Dec(raw.slice(5)) || 'null'); } catch(_){ return null; }
   if(!p || typeof p !== 'object') return null;

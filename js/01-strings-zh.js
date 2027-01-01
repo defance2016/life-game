@@ -126,7 +126,7 @@ const ZH = {
         'dims.removed': '已刪除', 'dims.resetDone': '已恢復預設維度',
         'dims.codeEmpty': '目前是預設維度，沒有可分享的設定',
         'dims.codeCopied': '分享碼已複製',
-        'dims.codeInvalid': '分享碼無效（需以 DIM1- 開頭）', 'dims.imported': '已匯入維度設定',
+        'dims.codeInvalid': '分享碼無效：需貼上以 DIM1- 開頭的維度分享碼（可從「今日」頁 → 我的資料 → 展開 → 維度設定 → 「複製分享碼」）', 'dims.imported': '已匯入維度設定',
         'dims.importedConflicts': '已匯入維度設定（略過 {n} 個衝突項目）',
         'dims.forcedByEvent': '當前維度由賽事「{name}」強制指定，賽事結束後會還原你的設定',
         'dims.previewOk': 'DIM1 可解析：', 'dims.previewDisabled': '停用 {n}', 'dims.previewRenamed': '改名 {n}',

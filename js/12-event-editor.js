@@ -695,6 +695,9 @@ function renderEventEditor(){
     </div>`;
   // 預覽圖要等 DOM 插進去才能塞 src（canvas 繪圖在 eventPreviewDraw）
   eventPreviewDraw();
+  // 重繪會把 #dimPreviewResult 重置成空的：用草稿裡的 dims 把解析結果補回來，
+  // 不然貼完碼之後一改下拉／切頁回來，畫面像「沒識別」一樣空白
+  if(d.dims) eventDimPreview(d.dims);
 }
 // 編輯器：「新賽事」重置草稿（從編輯模式回來）
 function eventNewDraft(){
