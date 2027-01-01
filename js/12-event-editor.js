@@ -540,7 +540,9 @@ function renderEventEditor(){
   }
   // 與表單欄位相關的清單（下拉）
   const typeOpts = CHALLENGE_CUSTOM_TYPES.map(tp => `<option value="${tp}"${d.type === tp ? ' selected' : ''}>${escapeHtml(t('challenge.type.' + tp))}</option>`).join('');
-  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}</option>`).join('');
+  // 象限名用索引物件的 name（自訂象限有 customName、內建有 i18n）；直接 t('challenge.quad.'+key)
+  // 對自訂 key 只會吐 key 本身
+  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(q.name || t('challenge.quad.' + q.key))}</option>`).join('');
   const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
   if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
   const habitOpts = habits.map(h => `<option value="${escapeHtml(String(h.id))}"${String(d.habitId) === String(h.id) ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');

@@ -143,7 +143,9 @@ function challengeDesc(def){
     // 象限來自 def.quad，或選了子維度時從子維度反推（兩者都存）
     const qi = def.subKey && SUB_INDEX[def.subKey];
     const q = QUAD_INDEX[def.quad] || (qi && qi.quad);
-    const sub = qi ? t('sub.' + def.subKey) : '';
+    // 名字用索引物件上的 name（含自訂名＋內建 i18n）；直接 t('sub.'+key) 對自訂 key
+    // 只會吐 key 本身，自訂象限／子維度就會變成原始 key
+    const sub = qi ? (qi.sub.name || def.subKey) : '';
     const mood = (def.type === 'moodDays') ? t('challenge.moodMinLabel', { n: challengeMoodMinOf(def) }) + ' · ' : '';
     const subLine = (def.type === 'subDays') ? (sub ? sub + ' · ' : t('challenge.anySub') + ' · ') : '';
     // 模板：{type} · 目標 {target} · {scope}{mood}{sub}{habit}→ {days}
@@ -151,7 +153,7 @@ function challengeDesc(def){
     let desc = t('challenge.customDesc', {
       type: t('challenge.type.' + def.type),
       target: def.target,
-      scope: q ? t('challenge.quad.' + q.key) + ' · ' : '',
+      scope: q ? (q.name || q.key) + ' · ' : '',
       sub: subLine,
       mood: mood,
       habit: habit ? (habit.text || '') + ' · ' : '',
@@ -441,6 +443,10 @@ function challengeStart(key){
   const def = challengeDef(key);
   if(!def) return false;
   if(def.type === 'habitDays' && !def.habitId) return false;
+  // 賽事自帶強制維度（DIM1 碼）：要在下面的子維度／象限校驗『之前』先套用，
+  // 否則自訂象限的子維度在 SUB_INDEX 裡根本不存在，這一關會直接把開戰擋掉（形成死結）。
+  // 套用失敗（沒碼／解不開）就維持原本流程，不影響內建賽事。
+  try { challengeApplyForcedDims(def); } catch(e){}
   // 子維度類要有指定子維度（subDays 沒指定會退化成任一、quadDays 要靠子維度/象限）；自訂建立時已擋，這裡守舊碼/手動呼叫
   if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && !(def.subKey ? SUB_INDEX[def.subKey] : (def.type === 'quadDays' && QUAD_INDEX[def.quad]))) return false;
   // 期間限定的自訂賽事：不在期間內不給開戰（舊連結/手動呼叫也擋）
@@ -470,8 +476,6 @@ function challengeStart(key){
     level: prog.level.lv,
   };
   saveChallengeStore(st);
-  // 賽事強制維度（DIM1 碼）：開戰當下才套用，讓賽事自帶的象限／子維度真的能玩
-  try { challengeApplyForcedDims(def); } catch(e){}
   return true;
 }
 // 賽事定義上的 dims（DIM1 碼）→ 寫進個人維度設定並立即重建索引。
@@ -1120,17 +1124,23 @@ function showChallengeHistoryDetail(i){
 // 行內 onclick 用（全域）；獨立編輯器頁沒有 10-app 的 log，改走 eventLog（缺 #log 也不報錯）
 function startChallenge(key){
   if(!challengeStart(key)){ eventLog(t('challenge.busy')); return; }
+  // 開戰可能已套上賽事強制維度（challengeStart 内 challengeApplyForcedDims）：
+  // 套用後索引換了一套，所有用象限／子維度渲染的區塊都得重繪，不只挑戰卡
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.started'));
 }
 function joinSeasonChallenge(){
   if(!challengeJoinSeason()){ eventLog(t('challenge.busy')); return; }
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.started'));
 }
 function abortChallenge(){
+  // 中止會還原使用者自己的維度（challengeRestoreDims）→ 同樣要全套重繪
   challengeAbort();
   try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
+  try { if(typeof applyDimsSetting === 'function') applyDimsSetting(); } catch(e){}
   eventLog(t('challenge.aborted'));
 }
 // 邀請好友：優先原生分享（方案 4：手機 LINE/WhatsApp 點連結即加入）；
