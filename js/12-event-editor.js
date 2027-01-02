@@ -390,8 +390,17 @@ function challengeTextToEventDef(text){
   if(CHALLENGE_EVENT_PREFIX.test(raw)) return challengeEventUnpack(raw);
   if(CHALLENGE_INVITE_PREFIX.test(raw)){
     const parsed = challengeParseInvite(raw);
-    if(!parsed || !parsed.customDef) return null;
-    const cd = parsed.customDef;
+    if(!parsed) return null;
+    // CH5 自訂邀請碼帶定義；CH1~CH4 是內建挑戰（不帶定義）→ 用本機 defKey 查內建定義。
+    // 以前只認 customDef，內建挑戰的邀請碼貼進來會被當成無效。
+    let cd = parsed.customDef;
+    if(!cd){
+      const d = (typeof challengeDef === 'function') ? challengeDef(parsed.defKey) : null;
+      if(!d) return null;
+      // 內建 def 沒有 name 欄位（名字在 i18n）→ 用 challengeName 取，否則 preview 名字會是空的
+      cd = { ico:d.ico, name:(typeof challengeName === 'function' ? challengeName(d) : d.name), type:d.type,
+             target:d.target, days:d.days, quad:d.quad, subKey:d.subKey, moodMin:d.moodMin };
+    }
     const out = { ico: cd.ico, name: cd.name, type: cd.type, target: cd.target, days: cd.days };
     if(cd.type === 'quadSubs') out.quad = cd.quad;
     if(cd.subKey) out.subKey = cd.subKey;
