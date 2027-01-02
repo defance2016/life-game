@@ -140,12 +140,27 @@ function challengeDesc(def){
     // 自訂挑戰的條件描述只存 type/target/days/quad/habitId/subKey/moodMin，字組在渲染時組裝，換語言不會殘留舊語言
     const hs = (def.type === 'habitDays') ? ((typeof db.getHabits === 'function') ? db.getHabits() : []) : [];
     const habit = hs.find(h => h && h.id === def.habitId);
-    // 象限來自 def.quad，或選了子維度時從子維度反推（兩者都存）
-    const qi = def.subKey && SUB_INDEX[def.subKey];
+    // 子維度可能來自賽事自帶的強制維度（DIM1 碼）：本機索引沒有這個 key 時，
+    // 先用碼上的維度臨時重建索引查出名字，再還原，不然描述會變成「任一子維度」。
+    let qi = def.subKey && SUB_INDEX[def.subKey];
+    let subName = qi ? qi.sub.name : '';
+    if(!qi && def.subKey && def.dims && typeof dimsDecode === 'function' && typeof rebuildDimIndex === 'function'){
+      const dm = dimsDecode(String(def.dims));
+      if(dm){
+        const cur = (typeof getDimsSetting === 'function') ? getDimsSetting() : null;
+        try {
+          rebuildDimIndex(dm);
+          const found = SUB_INDEX[def.subKey];
+          if(found) subName = found.sub.name || def.subKey;
+        } finally {
+          if(cur) { try { rebuildDimIndex(cur); } catch(_){} }
+        }
+      }
+    }
     const q = QUAD_INDEX[def.quad] || (qi && qi.quad);
     // 名字用索引物件上的 name（含自訂名＋內建 i18n）；直接 t('sub.'+key) 對自訂 key
     // 只會吐 key 本身，自訂象限／子維度就會變成原始 key
-    const sub = qi ? (qi.sub.name || def.subKey) : '';
+    const sub = subName || '';
     const mood = (def.type === 'moodDays') ? t('challenge.moodMinLabel', { n: challengeMoodMinOf(def) }) + ' · ' : '';
     const subLine = (def.type === 'subDays') ? (sub ? sub + ' · ' : t('challenge.anySub') + ' · ') : '';
     // 模板：{type} · 目標 {target} · {scope}{mood}{sub}{habit}→ {days}
